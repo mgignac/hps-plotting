@@ -1,0 +1,245 @@
+tree: "preselection"
+output_dir: "plots/signal_shapes_v12_recoil/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# v12 equivalents of the config_signal_shapes.yaml overlays, for two new
+# variables:
+#   - recoil_theta  : recoil-electron polar angle [mrad] (v12-only branch;
+#                     absent in v11, hence v12 samples here)
+#   - z0sig         : z0-product significance
+#                       s = y0_e- * y0_e+ / sqrt((y0_e+ * sig_y0_e-)^2
+#                                               + (y0_e- * sig_y0_e+)^2)
+#
+# Plots:
+#   1. signal_shapes  : normalized data + A' 120/180 MeV shapes across the
+#                       loose / displaced / displaced_z0cut regions.
+#   2. z0sig_regions  : data recoil_theta shape in three z0sig bins.
+#   3. recoil_datamc  : data/MC (tritrig+wab) comparison of recoil_theta, loose.
+#
+# NOTE on normalization for plot 3: data_1pc is a ~1% event sample, while
+# lumi_file gives the full-run luminosity, so MC backgrounds carry scale: 0.01
+# to land at the 1% level. Tune that factor (as in config.yaml) if needed.
+#
+# A' lifetime weights: ctau[mm] = 8.109e-8 / (eps2 * m_MeV)
+#   120 MeV eps2=1e-8 -> 0.06758 ; eps2=1e-9 -> 0.6758
+#   180 MeV eps2=1e-8 -> 0.04505 ; eps2=1e-9 -> 0.4505
+
+aliases:
+  vertex_mass:   "vertex./vertex.invM_"
+  vtx_z:         "vertex./vertex.pos_.fZ"
+  ele_y0:        "ele./ele.track_/ele.track_.z0_"
+  pos_y0:        "pos./pos.track_/pos.track_.z0_"
+  ele_py:        "ele./ele.py_"
+  pos_py:        "pos./pos.py_"
+  ele_pz:        "ele./ele.pz_"
+  pos_pz:        "pos./pos.pz_"
+  true_ap_vtx_z: "true_ap./true_ap.vtx_z_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v12/data_1pc
+    sample_type: data
+    label: "Data (2021, 1%, v12)"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+
+  # --- A' signals (v12 only has A', no SIMP) ---
+  - name: ap_120
+    directory: /sdf/data/hps/physics2021/preselection/v12/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#1f4e79"
+    weight: "weight"
+    weight_scan:
+      - label: "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+        color: "#1f4e79"
+        weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 0.06758)) / (true_ap_betagamma * 0.06758)"
+      - label: "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+        color: "#7ab3d4"
+        weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 0.6758)) / (true_ap_betagamma * 0.6758)"
+
+  - name: ap_180
+    directory: /sdf/data/hps/physics2021/preselection/v12/ap_signal_smeared/ap180MeV
+    sample_type: signal
+    label: "A' 180 MeV"
+    color: "#4a235a"
+    weight: "weight"
+    weight_scan:
+      - label: "A' 180 MeV, $\\varepsilon^2=10^{-8}$"
+        color: "#4a235a"
+        weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 0.04505)) / (true_ap_betagamma * 0.04505)"
+      - label: "A' 180 MeV, $\\varepsilon^2=10^{-9}$"
+        color: "#9b6ab5"
+        weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 0.4505)) / (true_ap_betagamma * 0.4505)"
+
+  # --- MC backgrounds for the data/MC comparison (in-time, lumi-scaled) ---
+  - name: tritrig
+    directory: /sdf/data/hps/physics2021/preselection/v12/tritrig_smeared/
+    sample_type: background
+    label: "Tridents"
+    color: "#e74c3c"
+    weight: "weight"
+    selection: "(ele_has_truth_link==1 && pos_has_truth_link==1)"
+    lumi_scale: true
+    scale: 0.01
+
+  - name: wab
+    directory: /sdf/data/hps/physics2021/preselection/v12/wab_smeared/
+    sample_type: background
+    label: "WAB"
+    color: "#3498db"
+    weight: "weight"
+    selection: "(ele_has_truth_link==1 && pos_has_truth_link==1)"
+    lumi_scale: true
+    scale: 0.01
+
+regions:
+  - name: loose
+    selection: ""
+    label: "Loose"
+
+  - name: displaced
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07) & (vtx_z>5.0)"
+    label: "displaced"
+
+  - name: displaced_z0cut
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07) & (vtx_z>5.0) & (ele_y0 * pos_y0 < -0.2)"
+    label: "displaced, $z_0^{e^-} z_0^{e^+} < -0.2$"
+
+  # z0-product-significance bins (L1L1) for the region_overlay comparison
+  - name: z0sig_lt_m4
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < -4.0)"
+    label: "$s_{z_0} < -4$"
+
+  - name: z0sig_m4_to_0
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) >= -4.0) & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < 0.0)"
+    label: "$-4 \\leq s_{z_0} < 0$"
+
+  - name: z0sig_gt_0
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) >= 0.0)"
+    label: "$s_{z_0} \\geq 0$"
+
+histograms:
+  - name: recoil_theta
+    variable: recoil_theta
+    bins: 70
+    x_min: 0.0
+    x_max: 700.0
+    x_label: "Recoil $\\theta$ [mrad]"
+    log_y: true
+
+  - name: z0sig
+    variable: "ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)"
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$s_{z_0} = y_0^{e^-} y_0^{e^+} / \\sigma$"
+    log_y: true
+
+  # --- vertex-projection (VPS) and recoil-momentum data/MC comparisons ---
+  - name: vps_x
+    variable: vtx_proj_x_centered_lcio   # vertex projection to target, x, beamspot-centered [mm]
+    bins: 80
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "VPSx (centered) [mm]"
+    log_y: true
+
+  - name: vps_y
+    variable: vtx_proj_y_centered_lcio   # vertex projection to target, y, beamspot-centered [mm]
+    bins: 60
+    x_min: -0.6
+    x_max: 0.6
+    x_label: "VPSy (centered) [mm]"
+    log_y: true
+
+  - name: ele_pz
+    variable: ele_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 4.0
+    x_label: "$p_z^{e^-}$ [GeV]"
+
+  - name: pos_pz
+    variable: pos_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 4.0
+    x_label: "$p_z^{e^+}$ [GeV]"
+
+  - name: pz_ratio
+    variable: "ele_pz / pos_pz"
+    bins: 60
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p_z^{e^-} / p_z^{e^+}$"
+
+plots:
+  # 1. Normalized data + A' shapes, mirroring config_signal_shapes.yaml
+  - name: signal_shapes
+    plot_type: overlay
+    normalize: true
+    data_sample: data
+    show_ratio: false
+    histograms:
+      - recoil_theta
+      - z0sig
+    regions:
+      - loose
+      - displaced
+      - displaced_z0cut
+    samples:
+      - data
+      - "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-9}$"
+
+  # 2. Data recoil_theta shape in three z0sig bins
+  - name: z0sig_regions
+    plot_type: region_overlay
+    normalize: true
+    samples: [data]
+    data_sample: data
+    regions:
+      - z0sig_lt_m4
+      - z0sig_m4_to_0
+      - z0sig_gt_0
+    histograms:
+      - recoil_theta
+
+  # 3. Data/MC comparison of the recoil angle (loose region)
+  - name: recoil_datamc
+    plot_type: stack
+    data_sample: data
+    histograms:
+      - recoil_theta
+    regions:
+      - loose
+    samples: [wab, tritrig, data]
+
+  # 4. Normalized shape comparison: data vs A' signals for VPSx, VPSy and
+  #    recoil-track p_z (same style as signal_shapes above).
+  - name: kinematics_shapes
+    plot_type: overlay
+    normalize: true
+    data_sample: data
+    show_ratio: false
+    histograms:
+      - vps_x
+      - vps_y
+      - ele_pz
+      - pos_pz
+      - pz_ratio
+    regions:
+      - loose
+      - displaced
+      - displaced_z0cut
+    samples:
+      - data
+      - "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-9}$"

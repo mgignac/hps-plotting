@@ -1,0 +1,56 @@
+tree: "preselection"
+output_dir: "plots/abcd_simps_v11_10pc_miny0_mass_shape/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# ABCD closure / shape-comparison study.
+#
+# The ABCD plane for the SIMP search is (m_ee) x (min_y0). The plane is split
+# into two orthogonal min_y0 bands:
+#   - low  min_y0  (control band)  : min_y0 in [0.0, 0.2]
+#   - high min_y0  (signal band)   : min_y0 > 0.24
+# This config overlays the invariant-mass distribution in each band, normalized
+# to unit area in the top panel, with the *absolute* (unnormalized) ratio
+# high/low in a lower inset. A flat ratio => mass and min_y0 are uncorrelated,
+# the key assumption behind the ABCD background estimate.
+#
+# Base cuts and min_y0 bands taken from
+# config_abcd_simp_v11_1pc_miny0_bins_opt6126.yaml (L1L1).
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_10pc/
+    sample_type: data
+    label: "Data (2021, 10%, v11)"
+    color: "black"
+
+regions:
+  - name: L1L1_low_y0
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0, 0.2])"
+  - name: L1L1_high_y0
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+
+histograms:
+  - name: mass
+    variable: "vertex_mass"
+    bins: 70
+    x_min: 0.050
+    x_max: 0.400
+    x_label: "$m_{e^+e^-}$ [GeV]"
+    log_y: false
+
+plots:
+  - name: mass_shape_miny0_bands
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L1_low_y0, L1L1_high_y0]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true

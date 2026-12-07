@@ -1,0 +1,42 @@
+# Event dump of the two inclusive SIMP min_y0 selections (from
+# config_abcd_simp_v11_1pc_inclusive_opt6126.yaml) in the 60 and 85 MeV mass
+# windows, to investigate the data events that survive the displaced cut.
+#
+# Baseline (opt6126):  isL1L1 & psum in [1.5,3.0] & vtx_proj_sig < 2.8 & vertex_z > 5 mm
+# Two signal-region min_y0 thresholds: 0.24 and 0.32.
+# Mass windows: +/-1.7*sigma(m), sigma(m) = 0.0025169 - 0.0133 m + 0.137 m^2 (L1L1)
+#   60 MeV -> [0.0562, 0.0638] GeV
+#   85 MeV -> [0.0810, 0.0890] GeV
+# SIMP MC: 60 MeV point exists (v11 simp60MeV); no 85 MeV point exists, so data only there.
+tree: "preselection"
+output: "event_dump/simp_miny0_60_85.json"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+
+  - name: simp_60
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp60MeV
+    sample_type: signal
+
+regions:
+  - name: simp_60_min_y0_0p24
+    label: "SIMP 60 MeV, min_y0 > 0.24"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.24) & (vertex_mass > 0.0562) & (vertex_mass < 0.0638)"
+
+  - name: simp_60_min_y0_0p32
+    label: "SIMP 60 MeV, min_y0 > 0.32"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.32) & (vertex_mass > 0.0562) & (vertex_mass < 0.0638)"
+
+  - name: simp_85_min_y0_0p24
+    label: "85 MeV window, min_y0 > 0.24 (data only)"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.24) & (vertex_mass > 0.0810) & (vertex_mass < 0.0890)"
+
+  - name: simp_85_min_y0_0p32
+    label: "85 MeV window, min_y0 > 0.32 (data only)"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.32) & (vertex_mass > 0.0810) & (vertex_mass < 0.0890)"

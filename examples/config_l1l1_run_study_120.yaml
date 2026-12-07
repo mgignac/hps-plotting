@@ -1,0 +1,100 @@
+# Run-dependent isL1L1 efficiency study for A' 120 MeV.
+#
+# Plots the expected prompt-A' signal yield vs run number under two methods:
+#   * Method A — data dN/dm counted in the baseline region (no isL1L1), then
+#     multiplied by a flat isL1L1 efficiency measured on the A' 120 MeV MC.
+#   * Method B — data dN/dm counted in the l1l1 region (baseline & isL1L1), so the
+#     run-dependent data inefficiency is baked into dN/dm; no MC efficiency applied.
+# Each method's integral (sum over runs) is printed in the legend, and a lower
+# panel shows Method B / Method A (the data-vs-MC isL1L1 efficiency trend).
+#
+# The baseline and l1l1 regions differ ONLY by the isL1L1 requirement so that the
+# B/A ratio equals the clean data/MC isL1L1 efficiency ratio.
+#
+# Run:  python -m hpsplot examples/config_l1l1_run_study_120.yaml -v
+
+tree: "preselection"
+output_dir: "plots/l1l1_run_study_120/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# Radiative fraction polynomial f_rad(m) — used in the Eq. 4 prompt-yield prefactor.
+scaling_rad_frac: "-1.28948684e-01 + 7.49564672e+00*m - 1.18467019e+02*m**2 + 8.86483892e+02*m**3 - 3.13954474e+03*m**4 + 4.22677239e+03*m**5"
+
+aliases:
+  vtx_mass: "vertex./vertex.invM_"
+  true_vtx_z: "true_ap./true_ap.vtx_z_"   # true A' decay z [mm]; used for lifetime reweighting
+
+# ---------------------------------------------------------------------------
+# Samples
+# ---------------------------------------------------------------------------
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v12/data_1pc
+    sample_type: data
+    label: "Data (2021)"
+    color: "black"
+
+  # Signal A' MC used only to measure the flat isL1L1 efficiency for Method A.
+  # The eps2_scan block enables A' exponential lifetime reweighting; the efficiency
+  # is evaluated at the study's eps2 (1e-9 — see the l1l1_run_study block).
+  - name: ap_120_mc
+    directory: /sdf/data/hps/physics2021/preselection/v12/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#6a0dad"
+    ap_mass: 0.120
+    weight: "weight"
+    eps2_scan:
+      eps2_values: [1.0e-9]
+      z_branch:         "true_vtx_z"
+      betagamma_branch: "true_ap_betagamma"
+      base_weight:      "weight"
+      gen_length_mm:    1500.0
+      target_z_mm:      -1.1
+
+  # Radiative SM MC — the dominant component of dN/dm.  Used to derive the
+  # Method-C correction = eff_sig / eff_rad.  If this directory does not yet
+  # exist (e.g. not produced for v12), Method C is skipped automatically and
+  # only Methods A and B are plotted.
+  - name: rad
+    directory: /sdf/data/hps/physics2021/preselection/v12/rad_smeared
+    sample_type: background
+    label: "Radiative SM"
+    color: "#55a868"
+    weight: "weight"
+
+# ---------------------------------------------------------------------------
+# Regions — must differ ONLY by the isL1L1 requirement.
+# ---------------------------------------------------------------------------
+regions:
+  - name: l1l1_baseline
+    selection: "(psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "Baseline (no isL1L1)"
+
+  - name: l1l1_signal
+    selection: "(isL1L1) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "Baseline & isL1L1"
+
+# ---------------------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------------------
+plots:
+  - name: l1l1_run_study_120
+    plot_type: l1l1_run_study
+    samples: [data, ap_120_mc, rad]
+    regions: [l1l1_baseline, l1l1_signal]
+    data_sample: data
+    l1l1_run_study:
+      mass_variable: "vtx_mass"
+      ap_mass: 0.120
+      mass_window_half_width: 0.0025
+      eps2: 1.0e-9        # sets the A' lifetime for the MC efficiency reweighting
+      baseline_region: l1l1_baseline
+      l1l1_region: l1l1_signal
+      signal_sample: ap_120_mc
+      rad_sample: rad     # enables Method C; skipped automatically if unavailable
+      output_json: "l1l1_run_study_120.json"
+      show_ratio: true
+      per_lumi: true        # plot dN/dm per pb^-1 so runs are comparable
+      # ratio_y_min / ratio_y_max omitted → B/A panel autoscales

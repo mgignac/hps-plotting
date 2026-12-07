@@ -1,0 +1,474 @@
+tree: "preselection"
+output_dir: "plots/v13_signal_overlay/"
+output_format: "pdf"
+
+# Data-only sample (no background MC) with 3 signal mass points overlaid.
+# Signal is given an arbitrary normalization: signal_fractions scales each
+# signal histogram, per-plot, to ~30% of the observed data yield. Data is
+# plotted as-is (no lumi scaling, no cuts beyond the region selection).
+
+aliases:
+  ele_px: "ele./ele.px_"
+  ele_py: "ele./ele.py_"
+  ele_pz: "ele./ele.pz_"
+  pos_px: "pos./pos.px_"
+  pos_py: "pos./pos.py_"
+  pos_pz: "pos./pos.pz_"
+  ele_nhits: "ele./ele.track_/ele.track_.n_hits_"
+  pos_nhits: "pos./pos.track_/pos.track_.n_hits_"
+  ele_chi2: "ele./ele.track_/ele.track_.chi2_"
+  pos_chi2: "pos./pos.track_/pos.track_.chi2_"
+  ele_d0: "ele./ele.track_/ele.track_.d0_"
+  pos_d0: "pos./pos.track_/pos.track_.d0_"
+  ele_z0: "ele./ele.track_/ele.track_.z0_"
+  pos_z0: "pos./pos.track_/pos.track_.z0_"
+  ele_nShared: "ele./ele.track_/ele.track_.nShared_"
+  pos_nShared: "pos./pos.track_/pos.track_.nShared_"
+  ele_track_time: "ele./ele.track_/ele.track_.track_time_"
+  pos_track_time: "pos./pos.track_/pos.track_.track_time_"
+  ele_clus_energy: "ele./ele.cluster_/ele.cluster_.energy_"
+  pos_clus_energy: "pos./pos.cluster_/pos.cluster_.energy_"
+  ele_clus_time: "ele./ele.cluster_/ele.cluster_.time_"
+  pos_clus_time: "pos./pos.cluster_/pos.cluster_.time_"
+  vtx_invM: "vertex./vertex.invM_"
+  vtx_chi2: "vertex./vertex.chi2_"
+  vtx_ndf: "vertex./vertex.ndf_"
+  vtx_prob: "vertex./vertex.probability_"
+  vtx_x: "vertex./vertex.pos_.fX"
+  vtx_y: "vertex./vertex.pos_.fY"
+  vtx_z: "vertex./vertex.pos_.fZ"
+  vtx_px: "vertex./vertex.p_.fX"
+  vtx_py: "vertex./vertex.p_.fY"
+  vtx_pz: "vertex./vertex.p_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v13/data_1pc_tc
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: signal_60
+    directory: /sdf/data/hps/physics2021/preselection/v13/ap_signal_prompt_smeared/ap60MeV
+    sample_type: signal
+    label: "$m_{A'} = 60$ MeV"
+    color: "#d62728"
+    weight: "weight"
+    scale: 1.0
+    ap_mass: 0.060
+
+  - name: signal_120
+    directory: /sdf/data/hps/physics2021/preselection/v13/ap_signal_prompt_smeared/ap120MeV
+    sample_type: signal
+    label: "$m_{A'} = 120$ MeV"
+    color: "#2ca02c"
+    weight: "weight"
+    scale: 1.0
+    ap_mass: 0.120
+
+  - name: signal_180
+    directory: /sdf/data/hps/physics2021/preselection/v13/ap_signal_prompt_smeared/ap180MeV
+    sample_type: signal
+    label: "$m_{A'} = 180$ MeV"
+    color: "#9467bd"
+    weight: "weight"
+    scale: 1.0
+    ap_mass: 0.180
+
+regions:
+  - name: loose
+    selection: ""
+    label: "Loose"
+
+histograms:
+  - name: vtx_mass
+    variable: vtx_invM
+    bins: 50
+    x_min: 0.0
+    x_max: 0.3
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_chi2
+    variable: vtx_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 100.0
+    x_label: "$\\chi^2_{vtx}$"
+
+  - name: psum
+    variable: psum_scalar
+    bins: 50
+    x_min: 0.0
+    x_max: 6.0
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+  - name: ele_pz
+    variable: ele_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^-}$ [GeV]"
+    log_y: true
+
+  - name: pos_pz
+    variable: pos_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^+}$ [GeV]"
+    log_y: true
+
+  - name: ele_p
+    variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^-}$ [GeV]"
+    log_y: true
+
+  - name: pos_p
+    variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^+}$ [GeV]"
+    log_y: true
+
+  - name: ele_d0
+    variable: ele_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^-}$ [mm]"
+    log_y: true
+
+  - name: pos_d0
+    variable: pos_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: ele_z0
+    variable: ele_z0
+    bins: 50
+    x_min: -1.0
+    x_max: 1.0
+    x_label: "$z_0^{e^-}$ [mm]"
+    log_y: true
+
+  - name: pos_z0
+    variable: pos_z0
+    bins: 50
+    x_min: -1.0
+    x_max: 1.0
+    x_label: "$z_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: vtx_z
+    variable: vtx_z
+    bins: 35
+    x_min: -20.0
+    x_max: 50.0
+    x_label: "$z_{vtx}$ [mm]"
+    log_y: true
+
+  - name: min_y0
+    variable: min_y0
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "min $|y_0|$ [mm]"
+    log_y: true
+
+  - name: recoil_theta
+    variable: recoil_theta
+    bins: 70
+    x_min: 0.0
+    x_max: 700.0
+    x_label: "Recoil $\\theta$ [mrad]"
+    log_y: true
+
+plots:
+  - name: signal_overlay_loose
+    plot_type: stack
+    histograms:
+      - vtx_mass
+      - vtx_chi2
+      - psum
+      - ele_pz
+      - pos_pz
+      - ele_p
+      - pos_p
+      - ele_d0
+      - pos_d0
+      - ele_z0
+      - pos_z0
+      - vtx_z
+      - min_y0
+      - recoil_theta
+    regions:
+      - loose
+    samples: [data, signal_60, signal_120, signal_180]
+    data_sample: data
+    signal_fractions:
+      signal_60: 0.06
+      signal_120: 0.06
+      signal_180: 0.06
+
+  # --- 2D correlations: vtx_mass vs {psum, ele_p, pos_p, vtx_chi2, ele_chi2, pos_chi2} ---
+  # Separate plots for data and signal (all 3 mass points combined into one 2D density).
+  - name: xy_mass_vs_psum_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: psum_scalar
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 6.0
+
+  - name: xy_mass_vs_psum_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: psum_scalar
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 6.0
+
+  - name: xy_mass_vs_ele_p_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p^{e^-}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 3.0
+
+  - name: xy_mass_vs_ele_p_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p^{e^-}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 3.0
+
+  - name: xy_mass_vs_pos_p_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p^{e^+}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 3.0
+
+  - name: xy_mass_vs_pos_p_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$p^{e^+}$ [GeV]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 3.0
+
+  - name: xy_mass_vs_vtx_chi2_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: vtx_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$\\chi^2_{vtx}$"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 100.0
+
+  - name: xy_mass_vs_vtx_chi2_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: vtx_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$\\chi^2_{vtx}$"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 100.0
+
+  - name: xy_mass_vs_ele_chi2_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: ele_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Track $\\chi^2$ ($e^-$)"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 50.0
+
+  - name: xy_mass_vs_ele_chi2_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: ele_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Track $\\chi^2$ ($e^-$)"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 50.0
+
+  - name: xy_mass_vs_pos_chi2_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: pos_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Track $\\chi^2$ ($e^+$)"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 50.0
+
+  - name: xy_mass_vs_pos_chi2_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: pos_chi2
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Track $\\chi^2$ ($e^+$)"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 50.0
+
+  - name: xy_mass_vs_ele_z0_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: ele_z0
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$z_0^{e^-}$ [mm]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: -1.0
+      y_max: 1.0
+
+  - name: xy_mass_vs_ele_z0_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: ele_z0
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$z_0^{e^-}$ [mm]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: -1.0
+      y_max: 1.0
+
+  - name: xy_mass_vs_pos_z0_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: pos_z0
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$z_0^{e^+}$ [mm]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: -1.0
+      y_max: 1.0
+
+  - name: xy_mass_vs_pos_z0_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: pos_z0
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "$z_0^{e^+}$ [mm]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: -1.0
+      y_max: 1.0
+
+  - name: xy_mass_vs_recoil_theta_data
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [data]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: recoil_theta
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Recoil $\\theta$ [mrad]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 700.0
+
+  - name: xy_mass_vs_recoil_theta_signal
+    plot_type: xy_scatter
+    regions: [loose]
+    samples: [signal_60, signal_120, signal_180]
+    xy_scatter:
+      x_variable: vtx_invM
+      y_variable: recoil_theta
+      x_label: "$m_{vtx}$ [GeV]"
+      y_label: "Recoil $\\theta$ [mrad]"
+      x_min: 0.0
+      x_max: 0.3
+      y_min: 0.0
+      y_max: 700.0

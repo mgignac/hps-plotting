@@ -1,0 +1,721 @@
+tree: "preselection"
+output_dir: "plots/v16_prompt_vs_prompt_dis_mass/"
+output_format: "pdf"
+
+# Shape comparison of the reconstructed invariant mass between the two v16
+# prompt A' productions: ap_signal_prompt_smeared vs ap_signal_prompt_dis_smeared.
+# One overlay plot per mass point, each histogram normalized to unit area.
+# All plots use psum_scalar > 2.8 GeV (the cut already present in the prompt sample).
+# Unweighted (weight "1.0") so only the reconstructed shapes are compared.
+# The core of each peak is fit with a Gaussian, iterated within mu +- 1.5 sigma;
+# mean and width are printed on the canvas in MeV and written to mass_fits.json.
+# The 40 MeV point is omitted: the prompt 40 MeV sample has no peak at 40 MeV.
+#
+# kin_<M> plots compare kinematic shapes (psum, e-/e+ momenta, opening angle,
+# recoil theta) with a prompt / prompt_dis ratio panel, in kinematics/.
+#
+# Summary of fitted mean - m(A') vs mass:
+#   python scripts/plot_mass_fit_summary.py plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+  ele_px: "ele./ele.px_"
+  ele_py: "ele./ele.py_"
+  ele_pz: "ele./ele.pz_"
+  pos_px: "pos./pos.px_"
+  pos_py: "pos./pos.py_"
+  pos_pz: "pos./pos.pz_"
+
+samples:
+  - name: prompt_60
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap60MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 60$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_60
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap60MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 60$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_80
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap80MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 80$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_80
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap80MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 80$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_100
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap100MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 100$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_100
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap100MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 100$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap120MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 120$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap120MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 120$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_140
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap140MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 140$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_140
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap140MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 140$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_160
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap160MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 160$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_160
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap160MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 160$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_180
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap180MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 180$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_180
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap180MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 180$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_200
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap200MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 200$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_200
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap200MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 200$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_220
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap220MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 220$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_220
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap220MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 220$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_240
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap240MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 240$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_240
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap240MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 240$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_260
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap260MeV
+    sample_type: signal
+    label: "prompt, $m_{A'} = 260$ MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_260
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap260MeV
+    sample_type: signal
+    label: "prompt_dis, $m_{A'} = 260$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  # ap_signal_prompt_smeared already carries psum > 2.8 GeV (min psum = 2.80);
+  # apply the same cut to both so the productions are compared on equal footing.
+  - name: psum2p8
+    selection: "psum_scalar > 2.8"
+    label: "$p_{e^-} + p_{e^+} > 2.8$ GeV"
+
+histograms:
+  - name: vtx_mass_60
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.030
+    x_max: 0.090
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_80
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.040
+    x_max: 0.120
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_100
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.050
+    x_max: 0.150
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_140
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.070
+    x_max: 0.210
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_160
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.080
+    x_max: 0.240
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_180
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_200
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.100
+    x_max: 0.300
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_220
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.110
+    x_max: 0.330
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_240
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.120
+    x_max: 0.360
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_260
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.130
+    x_max: 0.390
+    x_label: "$m_{vtx}$ [GeV]"
+
+  # --- Kinematics (shared across mass points; definitions from config.yaml) ---
+  - name: psum
+    variable: psum_scalar
+    bins: 40
+    x_min: 2.6
+    x_max: 4.2
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+  - name: ele_p
+    variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+    bins: 70
+    x_min: 0.0
+    x_max: 3.5
+    x_label: "$p^{e^-}$ [GeV]"
+
+  - name: pos_p
+    variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+    bins: 70
+    x_min: 0.0
+    x_max: 3.5
+    x_label: "$p^{e^+}$ [GeV]"
+
+  - name: ele_pz
+    variable: ele_pz
+    bins: 70
+    x_min: 0.0
+    x_max: 3.5
+    x_label: "$p_{z}^{e^-}$ [GeV]"
+
+  - name: pos_pz
+    variable: pos_pz
+    bins: 70
+    x_min: 0.0
+    x_max: 3.5
+    x_label: "$p_{z}^{e^+}$ [GeV]"
+
+  - name: ele_px
+    variable: ele_px
+    bins: 60
+    x_min: -0.15
+    x_max: 0.25
+    x_label: "$p_{x}^{e^-}$ [GeV]"
+
+  - name: pos_px
+    variable: pos_px
+    bins: 60
+    x_min: -0.15
+    x_max: 0.25
+    x_label: "$p_{x}^{e^+}$ [GeV]"
+
+  - name: ele_py
+    variable: ele_py
+    bins: 60
+    x_min: -0.2
+    x_max: 0.2
+    x_label: "$p_{y}^{e^-}$ [GeV]"
+
+  - name: pos_py
+    variable: pos_py
+    bins: 60
+    x_min: -0.2
+    x_max: 0.2
+    x_label: "$p_{y}^{e^+}$ [GeV]"
+
+  - name: opening_angle
+    variable: epem_opening_angle
+    bins: 50
+    x_min: 0.0
+    x_max: 0.25
+    x_label: "$e^+e^-$ opening angle [rad]"
+
+  - name: recoil_theta
+    variable: recoil_theta
+    bins: 60
+    x_min: 0.0
+    x_max: 1500.0
+    x_label: "Recoil $\\theta$ [mrad]"
+    log_y: true
+
+plots:
+  - name: mass_60
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_60]
+    regions: [psum2p8]
+    samples: [prompt_60, prompt_dis_60]
+    data_sample: prompt_60
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_60, prompt_dis_60]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_80
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_80]
+    regions: [psum2p8]
+    samples: [prompt_80, prompt_dis_80]
+    data_sample: prompt_80
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_80, prompt_dis_80]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_100
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [psum2p8]
+    samples: [prompt_100, prompt_dis_100]
+    data_sample: prompt_100
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_100, prompt_dis_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8]
+    samples: [prompt_120, prompt_dis_120]
+    data_sample: prompt_120
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_120, prompt_dis_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_140
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [psum2p8]
+    samples: [prompt_140, prompt_dis_140]
+    data_sample: prompt_140
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_140, prompt_dis_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [psum2p8]
+    samples: [prompt_160, prompt_dis_160]
+    data_sample: prompt_160
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_160, prompt_dis_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [psum2p8]
+    samples: [prompt_180, prompt_dis_180]
+    data_sample: prompt_180
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_180, prompt_dis_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_200
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_200]
+    regions: [psum2p8]
+    samples: [prompt_200, prompt_dis_200]
+    data_sample: prompt_200
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_200, prompt_dis_200]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_220
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_220]
+    regions: [psum2p8]
+    samples: [prompt_220, prompt_dis_220]
+    data_sample: prompt_220
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_220, prompt_dis_220]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_240
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_240]
+    regions: [psum2p8]
+    samples: [prompt_240, prompt_dis_240]
+    data_sample: prompt_240
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_240, prompt_dis_240]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: mass_260
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_260]
+    regions: [psum2p8]
+    samples: [prompt_260, prompt_dis_260]
+    data_sample: prompt_260
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_260, prompt_dis_260]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/v16_prompt_vs_prompt_dis_mass/mass_fits.json
+
+  - name: kin_60
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_60, prompt_dis_60]
+    data_sample: prompt_60
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_80
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_80, prompt_dis_80]
+    data_sample: prompt_80
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_100
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_100, prompt_dis_100]
+    data_sample: prompt_100
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_120
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_120, prompt_dis_120]
+    data_sample: prompt_120
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_140
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_140, prompt_dis_140]
+    data_sample: prompt_140
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_160
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_160, prompt_dis_160]
+    data_sample: prompt_160
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_180
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_180, prompt_dis_180]
+    data_sample: prompt_180
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_200
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_200, prompt_dis_200]
+    data_sample: prompt_200
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_220
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_220, prompt_dis_220]
+    data_sample: prompt_220
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_240
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_240, prompt_dis_240]
+    data_sample: prompt_240
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: kin_260
+    plot_type: overlay
+    normalize: true
+    output_dir: plots/v16_prompt_vs_prompt_dis_mass/kinematics/
+    histograms: [psum, ele_p, pos_p, ele_pz, pos_pz, ele_px, pos_px, ele_py, pos_py, opening_angle, recoil_theta]
+    regions: [psum2p8]
+    samples: [prompt_260, prompt_dis_260]
+    data_sample: prompt_260
+    show_ratio: true
+    ratio_label: "prompt / dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0

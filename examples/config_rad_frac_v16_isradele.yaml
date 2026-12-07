@@ -1,0 +1,172 @@
+tree: "preselection"
+output_dir: "plots/rad_frac_v16_isradele/"
+output_format: "pdf"
+# Radiative fraction = numerator / (tritrig + wab), lumi-independent (L cancels).
+# isRadEle==1 is applied as a PER-SAMPLE selection on the rad numerators ONLY
+# (denominator stays inclusive), so we compare the inclusive vs isRadEle==1
+# versions of the radiative numerator. lumi_scale weights each MC by
+# cross_section / n_events_generated (from summary.json).
+
+aliases:
+  ele_pz: "ele./ele.pz_"
+  pos_pz: "pos./pos.pz_"
+  ele_clus_energy: "ele./ele.cluster_/ele.cluster_.energy_"
+  pos_clus_energy: "pos./pos.cluster_/pos.cluster_.energy_"
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+
+  # --- rad numerators: inclusive + isRadEle==1 ---
+  - name: rad
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    label: "Rad (incl)"
+    color: "#e74c3c"          # red
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: rad_radele
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    selection: "isRadEle == 1"      # per-sample cut, numerator only
+    label: "Rad (isRadEle==1)"
+    color: "#7f1d1d"          # dark red
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: rad_radele0
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    selection: "isRadEle == 0"      # per-sample cut, numerator only
+    label: "Rad (isRadEle==0)"
+    color: "#f1948a"          # light red
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  # --- rad_fix numerators: inclusive + isRadEle==1 ---
+  - name: rad_fix
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_fix_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    label: "Rad gen-fix (incl)"
+    color: "#1f77b4"          # blue
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: rad_fix_radele
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_fix_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    selection: "isRadEle == 1"      # per-sample cut, numerator only
+    label: "Rad gen-fix (isRadEle==1)"
+    color: "#0b3d5c"          # dark blue
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: rad_fix_radele0
+    directory: /sdf/data/hps/physics2021/preselection/v16/rad_fix_smeared
+    sample_type: background
+    rad_frac_role: "numerator"
+    selection: "isRadEle == 0"      # per-sample cut, numerator only
+    label: "Rad gen-fix (isRadEle==0)"
+    color: "#7fb3d5"          # light blue
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  # --- denominator: full trident background = tritrig + wab (inclusive) ---
+  - name: tridents
+    directory: /sdf/data/hps/physics2021/preselection/v16/tritrig_smeared
+    sample_type: background
+    rad_frac_role: "denominator"
+    label: "Tridents"
+    color: "#2ca02c"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: wab
+    directory: /sdf/data/hps/physics2021/preselection/v16/wab_smeared
+    sample_type: background
+    rad_frac_role: "denominator"
+    label: "WAB"
+    color: "#9467bd"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+regions:
+  - name: loose
+    selection: "vtx_invM > 0.0 && psum > 0.0"
+    label: "Loose"
+
+  - name: psum2p8
+    selection: "vtx_invM > 0.0 && psum > 2.8"
+    label: "$p_{sum} > 2.8$ GeV"
+
+histograms:
+  - name: vtx_mass
+    variable: vtx_invM
+    bins: 50
+    x_min: 0.0
+    x_max: 0.2
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: psum
+    variable: psum
+    bins: 50
+    x_min: 0.0
+    x_max: 6.0
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+  - name: ele_pz
+    variable: ele_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^-}$ [GeV]"
+
+  - name: pos_pz
+    variable: pos_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^+}$ [GeV]"
+
+  - name: ele_clus_energy
+    variable: ele_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^-}$ [GeV]"
+
+  - name: pos_clus_energy
+    variable: pos_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^+}$ [GeV]"
+
+plots:
+  # Four numerators over the same (tritrig + wab) denominator: rad & rad_fix,
+  # each inclusive and isRadEle==1, overlaid for comparison.
+  - name: rad_frac_isradele
+    plot_type: rad_frac
+    histograms:
+      - vtx_mass
+      - psum
+      - ele_pz
+      - pos_pz
+      - ele_clus_energy
+      - pos_clus_energy
+    regions: [loose, psum2p8]
+    ratio_y_min: 0.0
+    ratio_y_max: 0.05

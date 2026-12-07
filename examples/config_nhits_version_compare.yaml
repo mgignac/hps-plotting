@@ -1,0 +1,56 @@
+tree: "preselection"
+output_dir: "plots/nhits_version_compare/"
+output_format: "pdf"
+
+aliases:
+  ele_nhits: "ele./ele.track_/ele.track_.n_hits_"
+  pos_nhits: "pos./pos.track_/pos.track_.n_hits_"
+
+samples:
+  - name: v11_8hits
+    directory: /sdf/data/hps/physics2021/preselection/v11_8hits/data_1pc
+    sample_type: data
+    label: "v11 (8 hits min)"
+    color: "#e74c3c"
+
+  - name: v11_10hits
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc
+    sample_type: data
+    label: "v11 (10 hits min)"
+    color: "#2ecc71"
+
+  - name: ap_120
+    directory: /sdf/data/hps/physics2021/preselection/v11_8hits/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#9b59b6"
+    weight: "weight"
+    lumi_scale: true
+
+regions:
+  - name: inclusive
+    selection: ""
+    label: "Inclusive"
+
+histograms:
+  - name: ele_nhits
+    variable: ele_nhits
+    bins: 8
+    x_min: 7
+    x_max: 15
+    x_label: "$N_{hits}^{e^-}$"
+
+  - name: pos_nhits
+    variable: pos_nhits
+    bins: 8
+    x_min: 7
+    x_max: 15
+    x_label: "$N_{hits}^{e^+}$"
+
+plots:
+  - name: nhits_compare
+    plot_type: overlay
+    histograms: [ele_nhits, pos_nhits]
+    regions: [inclusive]
+    samples: [v11_8hits, v11_10hits, ap_120]
+    normalize: true

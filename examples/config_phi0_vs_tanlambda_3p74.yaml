@@ -1,0 +1,86 @@
+# 2D occupancy map: phi0 (bend-plane angle) vs tanLambda (polar angle), 3.74 GeV FEE.
+#
+# Separate plots for data and MC -- xy_scatter CONCATENATES all samples listed in a
+# single plot, so data and MC each get their own `plots:` entry with one sample.
+# Output files are xy_scatter_{plot_name}_{region}.pdf, so the plot names below
+# (..._data / ..._mc) are what keeps them apart on disk.
+#
+# Purpose: both phi0 and tanLambda widths are ACCEPTANCE-driven, not resolutions.
+# This map shows the SVT acceptance footprint in the (phi0, tanLambda) plane, and
+# comparing data vs MC exposes acceptance / alignment mismodeling directly --
+# in particular whether the data degradation seen outside -0.05 < phi0 < 0.1
+# correlates with tanLambda (i.e. lives in a corner of the acceptance).
+#
+# No N_hits cut, matching the current config_track_smearing.yaml regions.
+
+tree: "tracks"
+output_dir: "plots/phi0_vs_tanlambda_3p74/"
+output_format: "pdf"
+beam_energy: 3.74  # GeV
+
+aliases:
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_phi0:        "track./track.phi0_"
+  track_chi2:        "track./track.chi2_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/data/all.root
+    sample_type: data
+    label: "Data"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/beam
+    sample_type: background
+    label: "MC (beam)"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+  - name: top
+    selection: "track_volume == 0"
+    label: "Top"
+
+  - name: bot
+    selection: "track_volume == 1"
+    label: "Bottom"
+
+plots:
+  - name: phi0_vs_tanlambda_data
+    plot_type: xy_scatter
+    samples: [data]
+    regions: [all, top, bot]
+    xy_scatter:
+      x_variable: track_phi0
+      y_variable: track_tan_lambda
+      x_label: "$\\phi_0$"
+      y_label: "tan$\\lambda$"
+      x_min: -0.10
+      x_max: 0.20
+      y_min: -0.08
+      y_max: 0.08
+      x_bins: 120
+      y_bins: 120
+
+  - name: phi0_vs_tanlambda_mc
+    plot_type: xy_scatter
+    samples: [mc_unsmeared]
+    regions: [all, top, bot]
+    xy_scatter:
+      x_variable: track_phi0
+      y_variable: track_tan_lambda
+      x_label: "$\\phi_0$"
+      y_label: "tan$\\lambda$"
+      x_min: -0.10
+      x_max: 0.20
+      y_min: -0.08
+      y_max: 0.08
+      x_bins: 120
+      y_bins: 120

@@ -1,0 +1,382 @@
+tree: "preselection"
+output_dir: "plots/abcd_simp_2d_scan_noz/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# f_rad polynomial from config_abcd_2d_scan_noz.yaml — shared by both plots so
+# Plot 1 (A' analytic) reproduces the noz scan exactly and Plot 2 (SIMP analytic)
+# uses the same numerator, isolating the 1/A_rad effect in the ratio.
+scaling_rad_frac: "-1.28948684e-01 + 7.49564672e+00*m - 1.18467019e+02*m**2 + 8.86483892e+02*m**3 - 3.13954474e+03*m**4 + 4.22677239e+03*m**5"
+
+# A_rad polynomial from students/simp_base.py ratio(): the denominator A(m).
+# Applied only to SIMP samples (signal_type: simp) — divides sarah_prompt_yield.
+scaling_rad_acceptance: "0.091562 - 10.339*m + 256.94*m**2 - 1940.0*m**3 + 5812.8*m**4 - 5999.9*m**5"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+# ---------------------------------------------------------------------------
+# Samples
+# ---------------------------------------------------------------------------
+# Data sample — shared by both plots.
+# Analytic signal samples carry no directory; they are pure Eq. 4 calculations.
+#
+# Two groups of signal samples:
+#   ap_*   — signal_type: aprime, analytic: true  → Plot 1 (A' baseline)
+#   simp_* — signal_type: simp,   analytic: true  → Plot 2 (SIMP + A_rad)
+# ---------------------------------------------------------------------------
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v9/data_1pc
+    sample_type: data
+    label: "Data (2021)"
+    color: "black"
+
+  # -- A' analytic samples (Plot 1: baseline, should match noz MC scan) -------
+  - name: ap_60
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 60 MeV"
+    color: "#1f77b4"
+    ap_mass: 0.060
+    eps2_scan:
+      analytic: true 
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_70
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 70 MeV"
+    color: "#ff7f0e"
+    ap_mass: 0.070
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_80
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 80 MeV"
+    color: "#2ca02c"
+    ap_mass: 0.080
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_90
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 90 MeV"
+    color: "#d62728"
+    ap_mass: 0.090
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_100
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 100 MeV"
+    color: "#9467bd"
+    ap_mass: 0.100
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_110
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 110 MeV"
+    color: "#8c564b"
+    ap_mass: 0.110
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_120
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 120 MeV"
+    color: "#e377c2"
+    ap_mass: 0.120
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_130
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 130 MeV"
+    color: "#7f7f7f"
+    ap_mass: 0.130
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_140
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 140 MeV"
+    color: "#bcbd22"
+    ap_mass: 0.140
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_150
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 150 MeV"
+    color: "#17becf"
+    ap_mass: 0.150
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_160
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 160 MeV"
+    color: "#aec7e8"
+    ap_mass: 0.160
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_170
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 170 MeV"
+    color: "#ffbb78"
+    ap_mass: 0.170
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: ap_180
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 180 MeV"
+    color: "#98df8a"
+    ap_mass: 0.180
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  # -- SIMP analytic samples (Plot 2: A' yield divided by A_rad) --------------
+  - name: simp_60
+    directory: "/sdf/data/hps/physics2021/preselection/v9/simp_signal_smeared/simp60MeV/"
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 60 MeV"
+    color: "#1f77b4"
+    ap_mass: 0.060
+    eps2_scan:
+      analytic: false
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_70
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 70 MeV"
+    color: "#ff7f0e"
+    ap_mass: 0.070
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_80
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 80 MeV"
+    color: "#2ca02c"
+    ap_mass: 0.080
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_90
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 90 MeV"
+    color: "#d62728"
+    ap_mass: 0.090
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_100
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 100 MeV"
+    color: "#9467bd"
+    ap_mass: 0.100
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_110
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 110 MeV"
+    color: "#8c564b"
+    ap_mass: 0.110
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_120
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 120 MeV"
+    color: "#e377c2"
+    ap_mass: 0.120
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_130
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 130 MeV"
+    color: "#7f7f7f"
+    ap_mass: 0.130
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_140
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 140 MeV"
+    color: "#bcbd22"
+    ap_mass: 0.140
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_150
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 150 MeV"
+    color: "#17becf"
+    ap_mass: 0.150
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_160
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 160 MeV"
+    color: "#aec7e8"
+    ap_mass: 0.160
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_170
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 170 MeV"
+    color: "#ffbb78"
+    ap_mass: 0.170
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+  - name: simp_180
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 180 MeV"
+    color: "#98df8a"
+    ap_mass: 0.180
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-11, 3.16e-11, 1.0e-10, 3.16e-10, 1.0e-9, 3.16e-9, 1.0e-8, 3.16e-8, 1.0e-7, 3.16e-7, 1.0e-6]
+
+# ---------------------------------------------------------------------------
+# Regions
+# ---------------------------------------------------------------------------
+regions:
+  - name: inclusive
+    selection: "(psum > 2.8)"
+    label: "Inclusive"
+
+  - name: L1L1
+    selection: "(isL1L1) & (psum > 2.8)"
+    label: "L1L1"
+
+  - name: L1L2
+    selection: "(isL1L2) & (psum > 2.8)"
+    label: "L1L2"
+
+  - name: L2L2
+    selection: "(isL2L2) & (psum > 2.8)"
+    label: "L2L2"
+
+# ---------------------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------------------
+# Single merged plot with both A' (signal_type: aprime) and SIMP (signal_type:
+# simp) analytic samples.  plot_signal_2d splits entries by signal_type and
+# produces three outputs per region:
+#   signal_2d_abcd_simp_analytic_{region}_aprime.pdf  — A' baseline (matches noz MC)
+#   signal_2d_abcd_simp_analytic_{region}_simp.pdf    — SIMP with A_rad applied
+#   signal_2d_abcd_simp_analytic_{region}_simp_over_ap.pdf — ratio = 1/A_rad
+# ---------------------------------------------------------------------------
+
+plots:
+  - name: abcd_simp_analytic
+    plot_type: abcd
+    samples: [data, simp_60]
+#              ap_60,  ap_70,  ap_80,  ap_90,  ap_100, ap_110,
+#              ap_120, ap_130, ap_140, ap_150, ap_160, ap_170, ap_180,
+#              simp_60,  simp_70,  simp_80,  simp_90,  simp_100, simp_110,
+#              simp_120, simp_130, simp_140, simp_150, simp_160, simp_170, simp_180]
+    regions: [inclusive] #, L1L1, L1L2, L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.060
+      mass_scan_max:  0.180
+      mass_scan_step: 0.010
+      mass_window_half_width: 0.002
+      sideband_gap:           0.002
+      sideband_width:         0.010
+      signal_norm_hw:         0.0005
+      z_signal_min:  0.0
+      z_signal_max:  1.0e+9
+      z_control_min: 0.0
+      z_control_max: 0.2
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      json_output: "plots/abcd_simp_2d_scan_noz/results_simp_analytic.json"
+      signal_2d_output: "enabled"

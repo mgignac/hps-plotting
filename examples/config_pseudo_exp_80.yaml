@@ -1,0 +1,112 @@
+tree: "preselection"
+output_dir: "plots/pseudo_exp_80/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+scaling_rad_frac: "-1.28948684e-01 + 7.49564672e+00*m - 1.18467019e+02*m**2 + 8.86483892e+02*m**3 - 3.13954474e+03*m**4 + 4.22677239e+03*m**5"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+# ---------------------------------------------------------------------------
+# Samples
+# ---------------------------------------------------------------------------
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v9/data_1pc
+    sample_type: data
+    label: "Data (2021, 1%)"
+    color: "black"
+
+  # AP signal at 80 MeV injected as pseudo-data at eps2 = 1e-9
+  # ctau(eps2=1e-9) = 8.109e-8 / (1e-9 * 80) ≈ 1.01 mm
+  # Adjust inject_epsilon_sq to change the injected signal strength.
+  - name: ap_80
+    directory: /sdf/data/hps/physics2021/preselection/v9/ap_signal_smeared/ap80MeV
+    sample_type: signal
+    label: "A' 80 MeV (inj.)"
+    color: "#e07b00"
+    ap_mass: 0.080
+    weight: "weight"
+    inject_as_pseudo_data: true
+    inject_nsig_sigma: 5.0
+
+# ---------------------------------------------------------------------------
+# Regions
+# ---------------------------------------------------------------------------
+regions:
+  - name: inclusive
+    selection: "(psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "Inclusive"
+
+  - name: L1L1
+    selection: "(isL1L1) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L1L1"
+
+  - name: L1L2
+    selection: "(isL1L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L1L2"
+
+  - name: L2L2
+    selection: "(isL2L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L2L2"
+
+# ---------------------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------------------
+plots:
+
+  # Full mass scan around 80 MeV to see the injected bump in context
+  - name: pseudo_exp_80_scan
+    plot_type: abcd
+    samples: [data, ap_80]
+    regions: [inclusive, L1L1, L1L2, L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.120
+      mass_scan_step: 0.002
+      z_signal_min:  0.2
+      z_signal_max:  1.0e+9
+      z_control_min: 0.0
+      z_control_max: 0.2
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+        L1L2: "0.001802  - 0.0005 * m + 0.0872 * m**2"
+        L2L2: "0.0021272 - 0.0065 * m + 0.110  * m**2"
+      json_output: "plots/pseudo_exp_80/results_scan.json"
+      injection_sigma_scan: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      injection_scan_json:  "plots/pseudo_exp_80/injection_scan.json"
+
+  # Single-point ABCD at exactly 80 MeV
+  - name: pseudo_exp_80_point
+    plot_type: abcd
+    samples: [data, ap_80]
+    regions: [inclusive, L1L1, L1L2, L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.003
+      z_signal_min:  0.2
+      z_signal_max:  1.0e+9
+      z_control_min: 0.0
+      z_control_max: 0.2
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+        L1L2: "0.001802  - 0.0005 * m + 0.0872 * m**2"
+        L2L2: "0.0021272 - 0.0065 * m + 0.110  * m**2"
+      json_output: "plots/pseudo_exp_80/results_point.json"

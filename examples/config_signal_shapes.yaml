@@ -1,0 +1,360 @@
+tree: "preselection"
+output_dir: "plots/signal_shapes/"
+output_format: "pdf"
+
+# ctau [mm] for A': 8.109e-8 / (eps2 * m_MeV)
+# SIMP ctau: computed via simp_scaling.dark_vector_ctau (alpha_d=0.01, vd_ratio=0.6, pid_ratio=1/3)
+#   rho_frac=0.041542, phi_frac=0.083083 (same for 120 and 180 MeV at these parameters)
+#   120 MeV eps2=1e-6: ctau_rho=1.81205 mm, ctau_phi=3.62410 mm
+#   120 MeV eps2=1e-7: ctau_rho=18.1205 mm, ctau_phi=36.2410 mm
+#   180 MeV eps2=1e-6: ctau_rho=1.20803 mm, ctau_phi=2.41606 mm
+#   180 MeV eps2=1e-7: ctau_rho=12.0803 mm, ctau_phi=24.1606 mm
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc
+    sample_type: data
+    label: "Data (2021, 1%)"
+    color: "black"
+
+  # A' 120 MeV — two lifetimes
+  - name: ap_120
+    directory: /sdf/data/hps/physics2021/preselection/v11/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#1f4e79"
+    weight: "weight"
+    weight_scan:
+      - label: "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+        color: "#1f4e79"
+        weight: "weight * 1500.0 * exp(-(true_ap.vtx_z_ + 1.1) / (true_ap_betagamma * 0.06758)) / (true_ap_betagamma * 0.06758)"
+      - label: "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+        color: "#7ab3d4"
+        weight: "weight * 1500.0 * exp(-(true_ap.vtx_z_ + 1.1) / (true_ap_betagamma * 0.6758)) / (true_ap_betagamma * 0.6758)"
+
+  # A' 180 MeV — two lifetimes
+  - name: ap_180
+    directory: /sdf/data/hps/physics2021/preselection/v11/ap_signal_smeared/ap180MeV
+    sample_type: signal
+    label: "A' 180 MeV"
+    color: "#4a235a"
+    weight: "weight"
+    weight_scan:
+      - label: "A' 180 MeV, $\\varepsilon^2=10^{-8}$"
+        color: "#4a235a"
+        weight: "weight * 1500.0 * exp(-(true_ap.vtx_z_ + 1.1) / (true_ap_betagamma * 0.04505)) / (true_ap_betagamma * 0.04505)"
+      - label: "A' 180 MeV, $\\varepsilon^2=10^{-9}$"
+        color: "#9b6ab5"
+        weight: "weight * 1500.0 * exp(-(true_ap.vtx_z_ + 1.1) / (true_ap_betagamma * 0.4505)) / (true_ap_betagamma * 0.4505)"
+
+  # SIMP 120 MeV — two lifetimes (rho+phi combined weight)
+  - name: simp_120
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp120MeV
+    sample_type: signal
+    label: "SIMP 120 MeV"
+    color: "#7b0000"
+    weight: "weight"
+    weight_scan:
+      - label: "SIMP 120 MeV, $\\varepsilon^2=10^{-6}$"
+        color: "#7b0000"
+        weight: "weight * 1500.0 * (0.041542 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 1.81205)) / (true_vd_betagamma * 1.81205) + 0.083083 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 3.62410)) / (true_vd_betagamma * 3.62410))"
+      - label: "SIMP 120 MeV, $\\varepsilon^2=10^{-7}$"
+        color: "#c0392b"
+        weight: "weight * 1500.0 * (0.041542 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 18.1205)) / (true_vd_betagamma * 18.1205) + 0.083083 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 36.2410)) / (true_vd_betagamma * 36.2410))"
+
+  # SIMP 180 MeV — two lifetimes (rho+phi combined weight)
+  - name: simp_180
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp180MeV
+    sample_type: signal
+    label: "SIMP 180 MeV"
+    color: "#7d3c00"
+    weight: "weight"
+    weight_scan:
+      - label: "SIMP 180 MeV, $\\varepsilon^2=10^{-6}$"
+        color: "#7d3c00"
+        weight: "weight * 1500.0 * (0.041542 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 1.20803)) / (true_vd_betagamma * 1.20803) + 0.083083 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 2.41606)) / (true_vd_betagamma * 2.41606))"
+      - label: "SIMP 180 MeV, $\\varepsilon^2=10^{-7}$"
+        color: "#d4861a"
+        weight: "weight * 1500.0 * (0.041542 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 12.0803)) / (true_vd_betagamma * 12.0803) + 0.083083 * exp(-(true_vd.vtx_z_ + 1.1) / (true_vd_betagamma * 24.1606)) / (true_vd_betagamma * 24.1606))"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vtx_z: "vertex./vertex.pos_.fZ"
+  vtx_x: "vertex./vertex.pos_.fX"
+  vtx_y: "vertex./vertex.pos_.fY"
+  ele_y0: "ele./ele.track_/ele.track_.z0_"
+  pos_y0: "pos./pos.track_/pos.track_.z0_"
+  ele_d0: "ele./ele.track_/ele.track_.d0_"
+  pos_d0: "pos./pos.track_/pos.track_.d0_"
+  ele_py: "ele./ele.py_"
+  pos_py: "pos./pos.py_"
+
+regions:
+  - name: loose
+    selection: ""
+    label: "Loose"
+
+  - name: displaced
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07) & (vtx_z>5.0)"
+    label: "displaced"
+
+  - name: displaced_z0cut
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07) & (vtx_z>5.0) & (ele_y0 * pos_y0 < -0.2)"
+    label: "displaced, $z_0^{e^-} z_0^{e^+} < -0.2$"
+
+  # --- z0-product-significance bins (L1L1) for region_overlay comparison ---
+  # significance s = ele_y0*pos_y0 / sqrt((pos_y0*ele_y0err)^2 + (ele_y0*pos_y0err)^2)
+  - name: z0sig_lt_m4
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < -4.0)"
+    label: "$s_{z_0} < -4$"
+
+  - name: z0sig_m4_to_0
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) >= -4.0) & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < 0.0)"
+    label: "$-4 \\leq s_{z_0} < 0$"
+
+  - name: z0sig_gt_0
+    selection: "isL1L1 & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) >= 0.0)"
+    label: "$s_{z_0} \\geq 0$"
+
+histograms:
+  - name: vertex_mass
+    variable: vertex_mass
+    bins: 75
+    x_min: 0.060
+    x_max: 0.210
+    x_label: "$m_{e^+e^-}$ [GeV]"
+
+
+  - name: vtx_proj_sig
+    variable: vtx_proj_sig
+    bins: 50
+    x_min: 0.0
+    x_max: 15.0
+    x_label: "Vertex projection significance"
+    log_y: true
+
+  - name: vtx_proj_sig_lcio
+    variable: vtx_proj_sig_lcio
+    bins: 50
+    x_min: 0.0
+    x_max: 15.0
+    x_label: "Vertex projection significance (LCIO)"
+    log_y: true
+
+  - name: min_y0
+    variable: min_y0
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "min $|y_0|$ [mm]"
+    log_y: true
+
+  - name: ele_y0err
+    variable: ele_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^-}$ [mm]"
+    log_y: true
+
+  - name: pos_y0err
+    variable: pos_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^+}$ [mm]"
+    log_y: true
+
+  - name: min_y0err
+    variable: "min(ele_y0err, pos_y0err)"
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\min(\\sigma_{y_0}^{e^-}, \\sigma_{y_0}^{e^+})$ [mm]"
+    log_y: true
+
+  - name: max_y0err
+    variable: max_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\max(\\sigma_{y_0}^{e^-}, \\sigma_{y_0}^{e^+})$ [mm]"
+    log_y: true
+
+  - name: ele_y0_sig
+    variable: "ele_y0 / ele_y0err"
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_0^{e^-} / \\sigma_{y_0}^{e^-}$"
+    log_y: true
+
+  - name: pos_y0_sig
+    variable: "pos_y0 / pos_y0err"
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_0^{e^+} / \\sigma_{y_0}^{e^+}$"
+    log_y: true
+
+  - name: min_y0_sig
+    variable: "min(abs(ele_y0) / ele_y0err, abs(pos_y0) / pos_y0err)"
+    bins: 50
+    x_min: 0.0
+    x_max: 10.0
+    x_label: "$\\min(|y_0| / \\sigma_{y_0})$"
+    log_y: true
+
+  - name: vtx_z
+    variable: vtx_z
+    bins: 50
+    x_min: -20.0
+    x_max: 100.0
+    x_label: "$z_{vtx}$ [mm]"
+    log_y: true
+
+  - name: vtx_proj_x_sig
+    variable: vtx_proj_x_sig
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$x_{proj}$ significance"
+    log_y: true
+
+  - name: vtx_proj_y_sig
+    variable: vtx_proj_y_sig
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_{proj}$ significance"
+    log_y: true
+
+  - name: vtx_proj_x_sig_lcio
+    variable: vtx_proj_x_sig_lcio
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$x_{proj}$ significance (LCIO)"
+    log_y: true
+
+  - name: vtx_proj_y_sig_lcio
+    variable: vtx_proj_y_sig_lcio
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_{proj}$ significance (LCIO)"
+    log_y: true
+
+  - name: z0_product
+    variable: "ele_y0 * pos_y0"
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$z_0^{e^-} \\cdot z_0^{e^+}$ [mm$^2$]"
+    log_y: true
+
+  - name: d0_sum
+    variable: "ele_d0 + pos_d0"
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^-} + d_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: d0_product
+    variable: "ele_d0 * pos_d0"
+    bins: 50
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$d_0^{e^-} \\cdot d_0^{e^+}$ [mm$^2$]"
+    log_y: true
+
+  - name: py_sum
+    variable: "ele_py + pos_py"
+    bins: 50
+    x_min: -0.1
+    x_max: 0.1
+    x_label: "$p_y^{e^-} + p_y^{e^+}$ [GeV]"
+    log_y: true
+
+  - name: delta_y0_vtx_proj
+    variable: delta_y0_vtx_proj
+    bins: 100
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$\\Delta y_0^{vtx-proj}$ [mm]"
+    log_y: true
+
+plots:
+  - name: signal_shapes
+    plot_type: overlay
+    normalize: true
+    data_sample: data
+    show_ratio: false
+    histograms:
+      - vertex_mass
+      - vtx_proj_sig
+      - vtx_proj_sig_lcio
+      - min_y0
+      - ele_y0err
+      - pos_y0err
+      - min_y0err
+      - max_y0err
+      - ele_y0_sig
+      - pos_y0_sig
+      - min_y0_sig
+      - vtx_z
+      - vtx_proj_x_sig
+      - vtx_proj_y_sig
+      - vtx_proj_x_sig_lcio
+      - vtx_proj_y_sig_lcio
+      - z0_product
+      - d0_sum
+      - d0_product
+      - py_sum
+      - delta_y0_vtx_proj
+    regions:
+      - loose
+      - displaced
+      - displaced_z0cut
+    samples:
+      - data
+      - "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-8}$"
+      - "A' 180 MeV, $\\varepsilon^2=10^{-9}$"
+      - "SIMP 120 MeV, $\\varepsilon^2=10^{-6}$"
+      - "SIMP 120 MeV, $\\varepsilon^2=10^{-7}$"
+      - "SIMP 180 MeV, $\\varepsilon^2=10^{-6}$"
+      - "SIMP 180 MeV, $\\varepsilon^2=10^{-7}$"
+
+  # Overlay DATA shapes in three z0-product-significance bins (<-4, [-4,0), >=0),
+  # each normalized to unit area, for most variables.
+  - name: z0sig_regions
+    plot_type: region_overlay
+    normalize: true
+    samples: [data]
+    data_sample: data
+    regions:
+      - z0sig_lt_m4
+      - z0sig_m4_to_0
+      - z0sig_gt_0
+    histograms:
+      - vertex_mass
+      - vtx_proj_sig
+      - vtx_proj_sig_lcio
+      - min_y0
+      - ele_y0err
+      - pos_y0err
+      - max_y0err
+      - ele_y0_sig
+      - pos_y0_sig
+      - min_y0_sig
+      - vtx_z
+      - vtx_proj_x_sig
+      - vtx_proj_y_sig
+      - z0_product
+      - d0_sum
+      - d0_product
+      - py_sum
+      - delta_y0_vtx_proj

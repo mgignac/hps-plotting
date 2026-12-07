@@ -1,0 +1,56 @@
+tree: "preselection"
+output_dir: "plots/v16_per_run_mass_vtxz/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# Per-run invariant-mass / vertex-z debugging plots.
+#
+# Run with the --per-file flag: the single data sample below is split by run
+# number (parsed from merged_hps_0RRRRR_job*.root filenames) and the full plot
+# set is regenerated into one subdirectory per run:
+#
+#   python -m hpsplot examples/config_v16_per_run_mass_vtxz.yaml --per-file -v
+#     -> plots/v16_per_run_mass_vtxz/run_014185/...
+#        plots/v16_per_run_mass_vtxz/run_014191/...   (279 runs in this dataset)
+#
+# Restrict to a subset while debugging with run_min / run_max on the sample, or
+# with the CLI subsetting flags (-H mass_by_run,vtxz_by_run etc.).
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+  vtx_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    # Full scan — all runs in the directory (279). For a subset, replace with a
+    # list of merged_hps_0RRRRR_*.root globs, or add run_min / run_max.
+    directory: /sdf/data/hps/physics2021/preselection/v16/data_10pc_prompt_TC_psum2p8
+    sample_type: data
+    label: "Data (2021, v16, prompt TC, psum>2.8)"
+    color: "black"
+    run_min: 14575        # resume: runs <= 14574 already done in the first pass
+
+regions:
+  - name: inclusive
+    selection: ""
+    label: "Inclusive"
+  - name: L1L1
+    selection: "isL1L1"
+    label: "L1L1"
+
+histograms:
+  - name: vtx_mass
+    variable: vtx_invM
+    bins: 160
+    x_min: 0.0
+    x_max: 0.32
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: mass_by_run
+    plot_type: overlay
+    histograms: [vtx_mass]
+    regions: [inclusive, L1L1]
+    samples: [data]
+    data_sample: data
+    normalize: false

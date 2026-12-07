@@ -1,0 +1,342 @@
+tree: "preselection"
+output_dir: "plots/studies/mass_miny0_correlation_by_layer/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# =====================================================================
+# ABCD closure / mass-vs-min_y0 correlation study, per hit category.
+#
+# The SIMP ABCD plane is (m_ee) x (min_y0). The estimate assumes the
+# invariant-mass shape does NOT depend on the min_y0 band, i.e. mass and
+# min_y0 are uncorrelated. Each plot overlays the mass shape (normalized
+# to unit area) in a low-min_y0 control band vs the high-min_y0 signal
+# band, with the ratio of the two normalized shapes (SR/CR) in a lower
+# inset. If mass and min_y0 factorize the ratio sits at 1 across all mass;
+# the panel is pinned to 1 +/- 0.5.
+#
+#   high min_y0 (SR) : min_y0 > 0.24
+#   low  min_y0 (CR) : two variants ->
+#       [0.0, 0.2]   (full control band)
+#       [0.05, 0.2]  (drops the very-prompt [0, 0.05] slice)   [*_cr05]
+#
+# Two vertex_z cut variants per layer:
+#   *_zt : vertex_z > -1.1   (target location)
+#   *_z5 : vertex_z >  5      (displaced)
+#
+# Base kinematics common to all: psum in [1.5, 3.0], vtx_proj_sig < 2.8.
+# 1% dataset. L2L3/L3L3 use explicit hit-pattern selections.
+# =====================================================================
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+    label: "Data (2021, 1%, v11)"
+    color: "black"
+
+regions:
+  - name: L1L1_zt_high
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L1L1_zt_low
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L1L1_zt_low_cr05
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L1L1_z5_high
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L1L1_z5_low
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L1L1_z5_low_cr05
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L1L2_zt_high
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L1L2_zt_low
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L1L2_zt_low_cr05
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L1L2_z5_high
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L1L2_z5_low
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L1L2_z5_low_cr05
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L2L2_zt_high
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L2L2_zt_low
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L2L2_zt_low_cr05
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L2L2_z5_high
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L2L2_z5_low
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L2L2_z5_low_cr05
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L2L3_zt_high
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L2L3_zt_low
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L2L3_zt_low_cr05
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L2L3_z5_high
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L2L3_z5_low
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L2L3_z5_low_cr05
+    selection: "(((eleL1 == 0) & eleL2 & (posL1 == 0) & (posL2 == 0) & posL3) | ((posL1 == 0) & posL2 & (eleL1 == 0) & (eleL2 == 0) & eleL3)) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L3L3_zt_high
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L3L3_zt_low
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L3L3_zt_low_cr05
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+  - name: L3L3_z5_high
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.24)"
+    label: "high min_y0 (SR, >0.24)"
+  - name: L3L3_z5_low
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.0) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.0,0.2])"
+  - name: L3L3_z5_low_cr05
+    selection: "((eleL1 == 0) & (posL1 == 0) & (eleL2 == 0) & (posL2 == 0) & eleL3 & posL3) & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 >= 0.05) & (min_y0 < 0.2)"
+    label: "low min_y0 (CR, [0.05,0.2])"
+
+histograms:
+  - name: mass
+    variable: "vertex_mass"
+    bins: 70
+    x_min: 0.050
+    x_max: 0.400
+    x_label: "$m_{e^+e^-}$ [GeV]"
+    log_y: false
+
+plots:
+  - name: mass_shape_L1L1_zt
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L1_zt_low, L1L1_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L1_zt_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L1_zt_low_cr05, L1L1_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L1_z5
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L1_z5_low, L1L1_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L1_z5_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L1_z5_low_cr05, L1L1_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L2_zt
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L2_zt_low, L1L2_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L2_zt_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L2_zt_low_cr05, L1L2_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L2_z5
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L2_z5_low, L1L2_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L1L2_z5_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L1L2_z5_low_cr05, L1L2_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L2_zt
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L2_zt_low, L2L2_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L2_zt_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L2_zt_low_cr05, L2L2_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L2_z5
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L2_z5_low, L2L2_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L2_z5_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L2_z5_low_cr05, L2L2_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L3_zt
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L3_zt_low, L2L3_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L3_zt_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L3_zt_low_cr05, L2L3_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L3_z5
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L3_z5_low, L2L3_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L2L3_z5_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L2L3_z5_low_cr05, L2L3_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L3L3_zt
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L3L3_zt_low, L3L3_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L3L3_zt_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L3L3_zt_low_cr05, L3L3_zt_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L3L3_z5
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L3L3_z5_low, L3L3_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+  - name: mass_shape_L3L3_z5_cr05
+    plot_type: region_overlay
+    data_sample: data
+    samples: [data]
+    regions: [L3L3_z5_low_cr05, L3L3_z5_high]
+    histograms: [mass]
+    normalize: true
+    show_ratio: true
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5

@@ -1,0 +1,135 @@
+# 2D momentum-resolution maps, 1.92 GeV FEE dataset (run 14629).
+#
+# Same (phi0, tanLambda) momentum-resolution map as the 3.74 GeV study
+# (config_track_smearing_2dmap_3p74_nhits.yaml), redone for the 1.92 GeV beam.
+# In every (phi0, tanLambda) cell the FEE momentum distribution is fit; because
+# the FEE momentum is a delta function (fixed beam energy), the fitted width IS
+# the momentum resolution.  smearing_type: relative reports sigma/mu so the scale
+# drops out and only the resolution remains.
+#
+# One inclusive-over-N_hits map (region `incl`) plus one independent map per
+# fixed hit count N_hits = 10, 11, ..., 14.  The 8- and 9-hit requirements are
+# dropped: skimming here requires >= 10 hits, so they return nothing useful.
+# Each region is its own plot config and can be run alone with e.g.
+# -P smearing_p_map_n12.
+#
+# Momentum axis (z) and fit_range are shifted down for the 1.92 GeV peak.
+# Binning is deliberately coarse and wider in the low-stat tails; the central
+# tanLambda bin straddles the top/bottom dead zone and blanks out.
+
+tree: "tracks"
+output_dir: "plots/track_smearing_2dmap_1p92_nhits/"
+output_format: "pdf"
+beam_energy: 1.92  # GeV
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+  track_n_hits:      "track./track.n_hits_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/1p92/data
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    derive_smearing: false
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/1p92/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: incl
+    selection: "track_chi2 > 0"
+    label: "Inclusive $N_{\\rm hits}$"
+  - name: n10
+    selection: "track_chi2 > 0 and track_n_hits == 10"
+    label: "$N_{\\rm hits}=10$"
+  - name: n11
+    selection: "track_chi2 > 0 and track_n_hits == 11"
+    label: "$N_{\\rm hits}=11$"
+  - name: n12
+    selection: "track_chi2 > 0 and track_n_hits == 12"
+    label: "$N_{\\rm hits}=12$"
+  - name: n13
+    selection: "track_chi2 > 0 and track_n_hits == 13"
+    label: "$N_{\\rm hits}=13$"
+  - name: n14
+    selection: "track_chi2 > 0 and track_n_hits == 14"
+    label: "$N_{\\rm hits}=14$"
+
+histograms:
+  # 3D histogram: x = phi0, y = tanLambda (both slicing axes), z = p (fitted axis).
+  - name: p_map_phi_tanl
+    variable: track_phi0                 # x slicing axis
+    x_label: "$\\phi_0$"
+    x_edges: [-0.10, -0.04, 0.0, 0.04, 0.08, 0.12, 0.20]
+    y_variable: track_tan_lambda         # y slicing axis
+    y_label_2d: "tan$\\lambda$"
+    y_edges: [-0.06, -0.03, -0.012, 0.012, 0.03, 0.06]
+    z_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"  # fitted axis
+    z_bins: 50
+    z_min: 0.5
+    z_max: 3.0
+    z_label_3d: "$p$ [GeV]"
+
+plots:
+  - name: smearing_p_map_incl
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [incl]
+    samples: [data, mc_unsmeared]
+    smearing: &smear_map
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: relative
+      fit_range: [1.2, 2.6]       # GeV: 1.92 GeV FEE peak region
+      sigma_range: 1.5
+      scale_panel: false
+
+  - name: smearing_p_map_n10
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [n10]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_n11
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [n11]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_n12
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [n12]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_n13
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [n13]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_n14
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [n14]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map

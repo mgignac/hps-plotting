@@ -1,0 +1,52 @@
+# 4.55 GeV FEE: run-to-run comparison of the peak-normalized momentum (p / p_peak).
+# Overlays two runs (10068 vs 10417) from fee_ana/v3/4p55/data. Each run's p is
+# divided by its OWN fitted Gaussian peak (normalize_by_mean: "fit"), so both curves
+# center at 1 and only the shape (core width + radiative low-p tail) differs.
+# Useful for spotting run-dependent detector/conditions changes at fixed energy.
+
+tree: "tracks"
+output_dir: "plots/radiative_tail_4p55_runs/"
+output_format: "pdf"
+
+aliases:
+  track_px:     "track./track.px_"
+  track_py:     "track./track.py_"
+  track_pz:     "track./track.pz_"
+  track_chi2:   "track./track.chi2_"
+  track_volume: "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: run_10068
+    directory: /sdf/data/hps/physics2021/fee_ana/v3/4p55/data/run_10068
+    sample_type: data
+    label: "Run 10068"
+    color: "#1f77b4"      # blue
+
+  - name: run_10417
+    directory: /sdf/data/hps/physics2021/fee_ana/v3/4p55/data/run_10417
+    sample_type: data
+    label: "Run 10417"
+    color: "#d62728"      # red
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+histograms:
+  - name: p_norm
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    normalize_by_mean: "fit"     # divide by each run's own fitted peak
+    bins: 60
+    x_min: 0.7
+    x_max: 1.3
+    x_label: "$p / p_{\\rm peak}$"
+    log_y: true                  # log scale so the radiative tail is visible
+
+plots:
+  - name: overlay_run_compare
+    plot_type: overlay
+    normalize: true              # unit-area, so shapes compare directly
+    samples: [run_10068, run_10417]
+    regions: [all]
+    histograms: [p_norm]

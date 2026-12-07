@@ -1,0 +1,357 @@
+tree: "preselection"
+output_dir: "plots/v13_nom_vs_lowp/"
+output_format: "pdf"
+
+# Direct data-vs-data comparison of the two v13 preselection productions of run
+# 14185: the nominal reconstruction (data_14185_nom) and the low-p variant
+# (data_14185_lowp).  Both are DATA, so no lumi scaling and no MC: the overlays
+# are drawn UNNORMALIZED (normalize: false) so absolute yield differences are
+# visible directly, with a nom/lowp ratio panel underneath.
+#
+# The `n_events` histogram is a single-bin counter (constant 0.5 in [0,1]) whose
+# integral is the absolute yield per region -- read it off the `-v` log lines
+#   "<sample> / <region> / n_events: integral = ..."
+
+aliases:
+  ele_px: "ele./ele.px_"
+  ele_py: "ele./ele.py_"
+  ele_pz: "ele./ele.pz_"
+  pos_px: "pos./pos.px_"
+  pos_py: "pos./pos.py_"
+  pos_pz: "pos./pos.pz_"
+  ele_nhits: "ele./ele.track_/ele.track_.n_hits_"
+  pos_nhits: "pos./pos.track_/pos.track_.n_hits_"
+  ele_chi2: "ele./ele.track_/ele.track_.chi2_"
+  pos_chi2: "pos./pos.track_/pos.track_.chi2_"
+  ele_d0: "ele./ele.track_/ele.track_.d0_"
+  pos_d0: "pos./pos.track_/pos.track_.d0_"
+  ele_z0: "ele./ele.track_/ele.track_.z0_"
+  pos_z0: "pos./pos.track_/pos.track_.z0_"
+  ele_nShared: "ele./ele.track_/ele.track_.nShared_"
+  pos_nShared: "pos./pos.track_/pos.track_.nShared_"
+  ele_track_time: "ele./ele.track_/ele.track_.track_time_"
+  pos_track_time: "pos./pos.track_/pos.track_.track_time_"
+  ele_clus_energy: "ele./ele.cluster_/ele.cluster_.energy_"
+  pos_clus_energy: "pos./pos.cluster_/pos.cluster_.energy_"
+  ele_clus_time: "ele./ele.cluster_/ele.cluster_.time_"
+  pos_clus_time: "pos./pos.cluster_/pos.cluster_.time_"
+  vtx_invM: "vertex./vertex.invM_"
+  vtx_chi2: "vertex./vertex.chi2_"
+  vtx_ndf: "vertex./vertex.ndf_"
+  vtx_prob: "vertex./vertex.probability_"
+  vtx_x: "vertex./vertex.pos_.fX"
+  vtx_y: "vertex./vertex.pos_.fY"
+  vtx_z: "vertex./vertex.pos_.fZ"
+  vtx_px: "vertex./vertex.p_.fX"
+  vtx_py: "vertex./vertex.p_.fY"
+  vtx_pz: "vertex./vertex.p_.fZ"
+
+samples:
+  - name: nom
+    directory: /sdf/data/hps/physics2021/preselection/v13/data_14185_nom
+    sample_type: data
+    label: "14185 nominal"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: lowp
+    directory: /sdf/data/hps/physics2021/preselection/v13/data_14185_lowp
+    sample_type: data
+    label: "14185 low-p"
+    color: "#e74c3c"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: inclusive
+    selection: ""
+    label: "Inclusive"
+
+  - name: psum2p8
+    selection: "psum_scalar > 2.8"
+    label: "$p_{e^-} + p_{e^+} > 2.8$ GeV"
+
+histograms:
+  # Single-bin counter: integral = absolute yield in the region
+  - name: n_events
+    variable: "vtx_chi2*0 + 0.5"
+    bins: 1
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "Events"
+
+  # Vertex
+  - name: vtx_mass
+    variable: vtx_invM
+    bins: 50
+    x_min: 0.0
+    x_max: 0.2
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_chi2
+    variable: vtx_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 20.0
+    x_label: "$\\chi^2_{vtx}$"
+
+  - name: vtx_prob
+    variable: vtx_prob
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "Vertex probability"
+
+  - name: psum
+    variable: psum_scalar
+    bins: 50
+    x_min: 0.0
+    x_max: 6.0
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+  # Electron
+  - name: ele_pz
+    variable: ele_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^-}$ [GeV]"
+
+  - name: ele_p
+    variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^-}$ [GeV]"
+
+  - name: ele_nhits
+    variable: ele_nhits
+    bins: 5
+    x_min: 10
+    x_max: 15
+    x_label: "$N_{hits}^{e^-}$"
+
+  - name: ele_chi2
+    variable: ele_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 50.0
+    x_label: "Track $\\chi^2$ ($e^-$)"
+
+  - name: ele_d0
+    variable: ele_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^-}$ [mm]"
+    log_y: true
+
+  - name: ele_z0
+    variable: ele_z0
+    bins: 80
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "$z_0^{e^-}$ [mm]"
+    log_y: true
+
+  # Positron
+  - name: pos_pz
+    variable: pos_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^+}$ [GeV]"
+
+  - name: pos_p
+    variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^+}$ [GeV]"
+
+  - name: pos_nhits
+    variable: pos_nhits
+    bins: 5
+    x_min: 10
+    x_max: 15
+    x_label: "$N_{hits}^{e^+}$"
+
+  - name: pos_chi2
+    variable: pos_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 50.0
+    x_label: "Track $\\chi^2$ ($e^+$)"
+
+  - name: pos_d0
+    variable: pos_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: pos_z0
+    variable: pos_z0
+    bins: 80
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "$z_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: ele_y0err
+    variable: ele_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^-}$ [mm]"
+    log_y: true
+
+  - name: pos_y0err
+    variable: pos_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^+}$ [mm]"
+    log_y: true
+
+  # Cluster
+  - name: ele_clus_energy
+    variable: ele_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^-}$ [GeV]"
+
+  - name: pos_clus_energy
+    variable: pos_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^+}$ [GeV]"
+
+  # Timing
+  - name: ele_track_time
+    variable: ele_track_time
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "Track time ($e^-$) [ns]"
+
+  - name: pos_track_time
+    variable: pos_track_time
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "Track time ($e^+$) [ns]"
+
+  - name: clus_dt
+    variable: "ele_clus_time - pos_clus_time"
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "$t_{clus}^{e^-} - t_{clus}^{e^+}$ [ns]"
+    log_y: true
+
+  # Vertex position
+  - name: vtx_x
+    variable: vtx_x
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{vtx}$ [mm]"
+
+  - name: vtx_y
+    variable: vtx_y
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{vtx}$ [mm]"
+    log_y: true
+
+  - name: vtx_z
+    variable: vtx_z
+    bins: 85
+    x_min: -20.0
+    x_max: 150.0
+    x_label: "$z_{vtx}$ [mm]"
+    log_y: true
+
+  # Impact parameter / projection
+  - name: min_y0
+    variable: min_y0
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "min $|y_0|$ [mm]"
+    log_y: true
+
+  - name: min_y0_vtx_proj
+    variable: min_y0_vtx_proj
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "$\\min |y_0^{vtx-proj}|$ [mm]"
+    log_y: true
+
+  - name: vtx_proj_sig
+    variable: vtx_proj_sig
+    bins: 50
+    x_min: 0.0
+    x_max: 15.0
+    x_label: "Vertex projection significance"
+    log_y: true
+
+  - name: vtx_pt_over_pz
+    variable: "abs(sqrt(vtx_px**2 + vtx_py**2)/vtx_pz)"
+    bins: 50
+    x_min: -0.02
+    x_max: 0.15
+    x_label: "$|p_T / p_z|_{vtx}$"
+    log_y: true
+
+plots:
+  - name: nom_vs_lowp
+    plot_type: overlay
+    normalize: false          # absolute yields
+    show_ratio: true
+    histograms:
+      - n_events
+      - vtx_mass
+      - vtx_chi2
+      - vtx_prob
+      - psum
+      - ele_pz
+      - ele_p
+      - ele_nhits
+      - ele_chi2
+      - ele_d0
+      - ele_z0
+      - pos_pz
+      - pos_p
+      - pos_nhits
+      - pos_chi2
+      - pos_d0
+      - pos_z0
+      - ele_y0err
+      - pos_y0err
+      - ele_clus_energy
+      - pos_clus_energy
+      - ele_track_time
+      - pos_track_time
+      - clus_dt
+      - vtx_x
+      - vtx_y
+      - vtx_z
+      - min_y0
+      - min_y0_vtx_proj
+      - vtx_proj_sig
+      - vtx_pt_over_pz
+    regions:
+      - inclusive
+      - psum2p8
+    ratio_y_min: 0.5
+    ratio_y_max: 1.5
+    samples: [lowp, nom]
+    data_sample: nom

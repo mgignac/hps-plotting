@@ -1,0 +1,225 @@
+tree: "preselection"
+output_dir: "plots/ap_mass_bias_tcfix_vs_v10/"
+output_format: "pdf"
+
+# A' reco-mass bias vs mass: new prompt TC sample (fixed beam position + TC refit,
+# smeared) vs the v10-field-map sample (ap_v6_smeared, displaced A', smeared).
+# The two productions share no mass point, so each mass plot shows one sample.
+# psum > 2.8 GeV applied to both (built into the prompt sample, not the v6 one).
+# Gaussian core fit (mu +- 1.5 sigma); results in mass_fits.json.
+#
+# Summary: python scripts/plot_mass_fit_summary.py plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: tcfix_100
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_smeared/ap100MeV
+    sample_type: signal
+    label: "new: fixed beam pos + TC refit (v9 maps), $m_{A'} = 100$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: tcfix_140
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_smeared/ap140MeV
+    sample_type: signal
+    label: "new: fixed beam pos + TC refit (v9 maps), $m_{A'} = 140$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: tcfix_180
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_smeared/ap180MeV
+    sample_type: signal
+    label: "new: fixed beam pos + TC refit (v9 maps), $m_{A'} = 180$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: tcfix_220
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_smeared/ap220MeV
+    sample_type: signal
+    label: "new: fixed beam pos + TC refit (v9 maps), $m_{A'} = 220$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: tcfix_260
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_smeared/ap260MeV
+    sample_type: signal
+    label: "new: fixed beam pos + TC refit (v9 maps), $m_{A'} = 260$ MeV"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: v10_120
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v6_smeared/ap120MeV
+    sample_type: signal
+    label: "v10 field maps, $m_{A'} = 120$ MeV"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: v10_160
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v6_smeared/ap160MeV
+    sample_type: signal
+    label: "v10 field maps, $m_{A'} = 160$ MeV"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: psum2p8
+    selection: "psum_scalar > 2.8"
+    label: "$p_{e^-} + p_{e^+} > 2.8$ GeV"
+
+histograms:
+  - name: vtx_mass_100
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.050
+    x_max: 0.150
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_140
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.070
+    x_max: 0.210
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_160
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.080
+    x_max: 0.240
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_180
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_220
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.110
+    x_max: 0.330
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_260
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.130
+    x_max: 0.390
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: mass_100
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [psum2p8]
+    samples: [tcfix_100]
+    fit:
+      function: gaussian
+      sample: [tcfix_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8]
+    samples: [v10_120]
+    fit:
+      function: gaussian
+      sample: [v10_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_140
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [psum2p8]
+    samples: [tcfix_140]
+    fit:
+      function: gaussian
+      sample: [tcfix_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [psum2p8]
+    samples: [v10_160]
+    fit:
+      function: gaussian
+      sample: [v10_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [psum2p8]
+    samples: [tcfix_180]
+    fit:
+      function: gaussian
+      sample: [tcfix_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_220
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_220]
+    regions: [psum2p8]
+    samples: [tcfix_220]
+    fit:
+      function: gaussian
+      sample: [tcfix_220]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json
+
+  - name: mass_260
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_260]
+    regions: [psum2p8]
+    samples: [tcfix_260]
+    fit:
+      function: gaussian
+      sample: [tcfix_260]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_mass_bias_tcfix_vs_v10/mass_fits.json

@@ -1,0 +1,171 @@
+tree: "preselection"
+output_dir: "plots/tritrig_v6_z0_compare/"
+output_format: "pdf"
+
+# Track z0: pass6dev/v1 data vs three MC productions (v10-dev detector, run 14272), each MC = tritrig + WAB:
+#   data            data_v6, reference (markers; ratio = data / MC)
+#   smeared         tritrig_v6_smeared + wab_v6_smeared            (DB beam position, hpstr smearing)
+#   unsmeared       tritrig_v6_unsmeared + wab_v6_unsmeared        (DB beam position)
+#   fixbs_unsmeared tritrig_v6_fixbs_unsmeared + wab_v6_fixbs_unsmeared (fixed beam position at x = y = 0)
+# MC: each directory is cross-section normalized (lumi_scale, summary.json) and the two are summed,
+# so the tritrig/WAB fractions are physical; the summed shape is then normalized to unit area.
+# (Absolute luminosity is irrelevant after unit normalization; the default luminosity of 1 is used.)
+# Note: hpstr only smears z0 when doZ0Corrections=1, so smeared and unsmeared z0 agree unless that was set.
+# Core Gaussian fit (iterated within mu +- 1.5 sigma) per sample; mu/sigma on canvas in um, all fits in z0_fits.json.
+# fit.center: each sample is drawn shifted so its fitted mu is at 0 (shape/width comparison); the quoted mu is unshifted.
+# z0 is the track parameter of the stored track state; top/bottom regions split on the sign of tan(lambda).
+
+aliases:
+  ele_z0: "ele./ele.track_/ele.track_.z0_"
+  pos_z0: "pos./pos.track_/pos.track_.z0_"
+  ele_tanl: "ele./ele.track_/ele.track_.tan_lambda_"
+  pos_tanl: "pos./pos.track_/pos.track_.tan_lambda_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/data_v6
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+
+  - name: smeared
+    directory:
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/tritrig_v6_smeared
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/wab_v6_smeared
+    sample_type: signal
+    label: "MC smeared (DB beam pos.)"
+    color: "#1f77b4"
+    weight: "weight"
+    lumi_scale: true
+
+  - name: unsmeared
+    directory:
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/tritrig_v6_unsmeared
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/wab_v6_unsmeared
+    sample_type: signal
+    label: "MC unsmeared (DB beam pos.)"
+    color: "#2ca02c"
+    weight: "weight"
+    lumi_scale: true
+
+  - name: fixbs_unsmeared
+    directory:
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/tritrig_v6_fixbs_unsmeared
+      - /sdf/data/hps/physics2021/preselection/pass6dev/v1/wab_v6_fixbs_unsmeared
+    sample_type: signal
+    label: "MC unsmeared, fixed beam pos."
+    color: "#d62728"
+    weight: "weight"
+    lumi_scale: true
+
+regions:
+  - name: all
+    selection: ""
+    label: "preselection"
+  - name: ele_top
+    selection: "ele_tanl > 0"
+    label: "$e^-$ top (tan$\\lambda$ > 0)"
+  - name: ele_bot
+    selection: "ele_tanl < 0"
+    label: "$e^-$ bottom (tan$\\lambda$ < 0)"
+  - name: pos_top
+    selection: "pos_tanl > 0"
+    label: "$e^+$ top (tan$\\lambda$ > 0)"
+  - name: pos_bot
+    selection: "pos_tanl < 0"
+    label: "$e^+$ bottom (tan$\\lambda$ < 0)"
+
+histograms:
+  # electron
+  - name: ele_z0
+    variable: ele_z0
+    bins: 120
+    x_min: -0.6
+    x_max: 0.6
+    x_label: "$e^-$ track $z_0$ [mm]"
+
+  - name: ele_z0_wide
+    variable: ele_z0
+    bins: 120
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$e^-$ track $z_0$ [mm]"
+    log_y: true
+
+  # positron
+  - name: pos_z0
+    variable: pos_z0
+    bins: 120
+    x_min: -0.6
+    x_max: 0.6
+    x_label: "$e^+$ track $z_0$ [mm]"
+
+  - name: pos_z0_wide
+    variable: pos_z0
+    bins: 120
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$e^+$ track $z_0$ [mm]"
+    log_y: true
+
+plots:
+  - name: z0
+    plot_type: overlay
+    normalize: true
+    histograms: [ele_z0, ele_z0_wide, pos_z0, pos_z0_wide]
+    regions: [all]
+    samples: [data, smeared, unsmeared, fixbs_unsmeared]
+    data_sample: data
+    show_ratio: true
+    ratio_label: "Data / MC"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit:
+      function: gaussian
+      sample: [data, smeared, unsmeared, fixbs_unsmeared]
+      core_sigma: 1.5
+      center: true
+      param_scale: 1000.0
+      param_units: "µm"
+      json_output: plots/tritrig_v6_z0_compare/z0_fits.json
+
+  - name: ele_z0_halves
+    plot_type: overlay
+    normalize: true
+    histograms: [ele_z0]
+    regions: [ele_top, ele_bot]
+    samples: [data, smeared, unsmeared, fixbs_unsmeared]
+    data_sample: data
+    show_ratio: true
+    ratio_label: "Data / MC"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit:
+      function: gaussian
+      sample: [data, smeared, unsmeared, fixbs_unsmeared]
+      core_sigma: 1.5
+      center: true
+      param_scale: 1000.0
+      param_units: "µm"
+      json_output: plots/tritrig_v6_z0_compare/z0_fits.json
+
+  - name: pos_z0_halves
+    plot_type: overlay
+    normalize: true
+    histograms: [pos_z0]
+    regions: [pos_top, pos_bot]
+    samples: [data, smeared, unsmeared, fixbs_unsmeared]
+    data_sample: data
+    show_ratio: true
+    ratio_label: "Data / MC"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit:
+      function: gaussian
+      sample: [data, smeared, unsmeared, fixbs_unsmeared]
+      core_sigma: 1.5
+      center: true
+      param_scale: 1000.0
+      param_units: "µm"
+      json_output: plots/tritrig_v6_z0_compare/z0_fits.json

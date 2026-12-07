@@ -1,0 +1,490 @@
+tree: "preselection"
+output_dir: "plots/signal_norm_ap/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# Radiative fraction polynomial f_rad(m) — used in Eq. 4 prompt-yield
+scaling_rad_frac: "-1.28948684e-01 + 7.49564672e+00*m - 1.18467019e+02*m**2 + 8.86483892e+02*m**3 - 3.13954474e+03*m**4 + 4.22677239e+03*m**5"
+
+aliases:
+  ele_px: "ele./ele.px_"
+  ele_py: "ele./ele.py_"
+  ele_pz: "ele./ele.pz_"
+  pos_px: "pos./pos.px_"
+  pos_py: "pos./pos.py_"
+  pos_pz: "pos./pos.pz_"
+  ele_nhits: "ele./ele.track_/ele.track_.n_hits_"
+  pos_nhits: "pos./pos.track_/pos.track_.n_hits_"
+  ele_chi2: "ele./ele.track_/ele.track_.chi2_"
+  pos_chi2: "pos./pos.track_/pos.track_.chi2_"
+  ele_d0: "ele./ele.track_/ele.track_.d0_"
+  pos_d0: "pos./pos.track_/pos.track_.d0_"
+  ele_z0: "ele./ele.track_/ele.track_.z0_"
+  pos_z0: "pos./pos.track_/pos.track_.z0_"
+  ele_nShared: "ele./ele.track_/ele.track_.nShared_"
+  pos_nShared: "pos./pos.track_/pos.track_.nShared_"
+  ele_track_time: "ele./ele.track_/ele.track_.track_time_"
+  pos_track_time: "pos./pos.track_/pos.track_.track_time_"
+  ele_clus_energy: "ele./ele.cluster_/ele.cluster_.energy_"
+  pos_clus_energy: "pos./pos.cluster_/pos.cluster_.energy_"
+  ele_clus_time: "ele./ele.cluster_/ele.cluster_.time_"
+  pos_clus_time: "pos./pos.cluster_/pos.cluster_.time_"
+  vtx_mass: "vertex./vertex.invM_"
+  vtx_chi2: "vertex./vertex.chi2_"
+  vtx_ndf: "vertex./vertex.ndf_"
+  vtx_prob: "vertex./vertex.probability_"
+  vtx_x: "vertex./vertex.pos_.fX"
+  vtx_y: "vertex./vertex.pos_.fY"
+  vtx_z: "vertex./vertex.pos_.fZ"
+
+# ---------------------------------------------------------------------------
+# Samples
+# ---------------------------------------------------------------------------
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v9/data_1pc
+    sample_type: data
+    label: "Data (2021)"
+    color: "black"
+
+  - name: tritrig
+    directory: /sdf/data/hps/physics2021/preselection/v9/tritrig_smeared
+    sample_type: background
+    label: "Tritrig"
+    color: "#4c72b0"
+    weight: "weight"
+    lumi_scale: true
+
+  - name: wab
+    directory: /sdf/data/hps/physics2021/preselection/v9/wab_smeared
+    sample_type: background
+    label: "WAB"
+    color: "#dd8452"
+    weight: "weight"
+    lumi_scale: true
+
+  # Analytic eps2 scan — no MC directory needed; yields computed purely from Eq. 4.
+  # Per-region acceptance is null for analytic samples (no event arrays available).
+  - name: ap_90
+    sample_type: signal
+    label: "A' 90 MeV"
+    color: "#dba134"
+    ap_mass: 0.090
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-10, 1.0e-9, 1.0e-8, 1.0e-7]
+
+  - name: ap_120
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#6a0dad"
+    ap_mass: 0.120
+    eps2_scan:
+      analytic: true
+      eps2_values: [5.0e-9, 1.0e-9,1.0e-8]
+
+  - name: ap_150
+    sample_type: signal
+    label: "A' 150 MeV"
+    color: "#2ca02c"
+    ap_mass: 0.150
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-10, 1.0e-9, 1.0e-8, 1.0e-7]
+
+  - name: ap_180
+    sample_type: signal
+    label: "A' 180 MeV"
+    color: "#d62728"
+    ap_mass: 0.180
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-10, 1.0e-9, 1.0e-8, 1.0e-7]
+
+  # MC-based eps2 scan — reads ROOT files for histogram shapes.
+  # Used by signal_overlay; signal_norm uses the analytic samples above.
+  - name: ap_120_mc
+    directory: /sdf/data/hps/physics2021/preselection/v9/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "A' 120 MeV"
+    color: "#6a0dad"
+    ap_mass: 0.120
+    weight: "weight"
+    eps2_scan:
+      analytic: false
+      eps2_values: [5.0e-9, 1.0e-9, 5.0e-8,1.0e-8]
+      z_branch:         "true_ap.vtx_z_"
+      betagamma_branch: "true_ap_betagamma"
+      base_weight:      "weight"
+      gen_length_mm:    1500.0
+      target_z_mm:      -1.1
+
+# ---------------------------------------------------------------------------
+# Regions
+# ---------------------------------------------------------------------------
+regions:
+  # Loose normalization region — used only for Eq. 4 N_data counting in
+  # signal_norm.  No vtx_z cut and no mass window so that data yields are
+  # drawn from the prompt background sample, not the signal region.
+  - name: norm_presel
+    selection: "(psum>2.8)"
+    label: "Normalization preselection"
+
+  - name: inclusive
+    selection: "(psum>2.8) & (vtx_proj_sig < 2.0) & (vtx_mass>0.117) & (vtx_mass<0.1225) & (vtx_z>5.0)"
+    label: "Inclusive"
+
+  - name: L1L1
+    selection: "(isL1L1) & (psum>2.8) & (vtx_proj_sig < 2.0) & (vtx_mass>0.117) & (vtx_mass<0.1225) & (vtx_z>5.0) & (pos_pz>1.2)"
+    label: "L1L1"
+
+  - name: L1L2
+    selection: "(isL1L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L1L2"
+
+  - name: L2L2
+    selection: "(isL2L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L2L2"
+
+# ---------------------------------------------------------------------------
+# Histograms (used by signal_overlay step)
+# ---------------------------------------------------------------------------
+histograms:
+  # Vertex
+  - name: vtx_mass
+    variable: vtx_mass
+    bins: 50
+    x_min: 0.0
+    x_max: 0.2
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_chi2
+    variable: vtx_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 20.0
+    x_label: "$\\chi^2_{vtx}$"
+
+  - name: vtx_prob
+    variable: vtx_prob
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "Vertex probability"
+
+  # Momentum sum
+  - name: psum
+    variable: psum_scalar #psum
+    bins: 24
+    x_min: 3.0
+    x_max: 4.2
+    #bins: 50
+    #x_min: 0.0
+    #x_max: 6.0
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+  # Electron
+  - name: ele_pz
+    variable: ele_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^-}$ [GeV]"
+
+  - name: ele_px
+    variable: ele_px
+    bins: 50
+    x_min: -0.1
+    x_max: 0.1
+    x_label: "$p_{x}^{e^-}$ [GeV]"
+
+  - name: ele_py
+    variable: ele_py
+    bins: 50
+    x_min: -0.1
+    x_max: 0.1
+    x_label: "$p_{y}^{e^-}$ [GeV]"
+
+  - name: ele_p
+    variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^-}$ [GeV]"
+
+  - name: ele_nhits
+    variable: ele_nhits
+    bins: 5
+    x_min: 10
+    x_max: 15
+    x_label: "$N_{hits}^{e^-}$"
+
+  - name: ele_chi2
+    variable: ele_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 50.0
+    x_label: "Track $\\chi^2$ ($e^-$)"
+
+  - name: ele_d0
+    variable: ele_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^-}$ [mm]"
+    log_y : true
+
+
+  - name: ele_z0
+    variable: ele_z0
+    bins: 50
+    x_min: -1.0
+    x_max: 1.0
+    x_label: "$z_0^{e^-}$ [mm]"
+    log_y : true
+
+  # Positron
+  - name: pos_pz
+    variable: pos_pz
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^+}$ [GeV]"
+
+  - name: pos_px
+    variable: pos_px
+    bins: 50
+    x_min: -0.1
+    x_max: 0.1
+    x_label: "$p_{x}^{e^+}$ [GeV]"
+
+  - name: pos_py
+    variable: pos_py
+    bins: 50
+    x_min: -0.1
+    x_max: 0.1
+    x_label: "$p_{y}^{e^+}$ [GeV]"
+
+  - name: pos_p
+    variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^+}$ [GeV]"
+    log_y : true
+
+  - name: pos_nhits
+    variable: pos_nhits
+    bins: 5
+    x_min: 10
+    x_max: 15
+    x_label: "$N_{hits}^{e^+}$"
+
+  - name: pos_chi2
+    variable: pos_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 50.0
+    x_label: "Track $\\chi^2$ ($e^+$)"
+
+  - name: pos_d0
+    variable: pos_d0
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^+}$ [mm]"
+
+  - name: pos_z0
+    variable: pos_z0
+    bins: 50
+    x_min: -1.0
+    x_max: 1.0
+    x_label: "$z_0^{e^+}$ [mm]"
+    log_y : true
+
+  # Cluster
+  - name: ele_clus_energy
+    variable: ele_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^-}$ [GeV]"
+
+  - name: pos_clus_energy
+    variable: pos_clus_energy
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$E_{clus}^{e^+}$ [GeV]"
+
+  # Timing
+  - name: ele_track_time
+    variable: ele_track_time
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "Track time ($e^-$) [ns]"
+
+  - name: pos_track_time
+    variable: pos_track_time
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "Track time ($e^+$) [ns]"
+
+  - name: ele_clus_time
+    variable: ele_clus_time
+    bins: 60
+    x_min: -60.0
+    x_max: 60.0
+    x_label: "Cluster time ($e^-$) [ns]"
+    log_y : true
+
+  - name: pos_clus_time
+    variable: pos_clus_time
+    bins: 50
+    x_min: 0.0
+    x_max: 100.0
+    x_label: "Cluster time ($e^+$) [ns]"
+
+  - name: clus_dt
+    variable: "ele_clus_time - pos_clus_time"
+    bins: 50
+    x_min: -20.0
+    x_max: 20.0
+    x_label: "$t_{clus}^{e^-} - t_{clus}^{e^+}$ [ns]"
+    log_y : true
+
+  # Vertex position
+  - name: vtx_x
+    variable: vtx_x
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{vtx}$ [mm]"
+
+  - name: vtx_y
+    variable: vtx_y
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{vtx}$ [mm]"
+    log_y : true
+
+  - name: vtx_z
+    variable: vtx_z
+    bins: 35
+    x_min: -20.0
+    x_max: 50.0
+    x_label: "$z_{vtx}$ [mm]"
+    log_y : true
+
+  # Impact parameter
+  - name: min_y0
+    variable: min_y0
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "min $|y_0|$ [mm]"
+    log_y : true
+
+  - name: vtx_proj_sig
+    variable: vtx_proj_sig
+    bins: 50
+    x_min: 0.0
+    x_max: 15.0
+    x_label: "Vertex projection significance"
+    log_y : true
+
+  - name: tight_ap_ratio
+    variable: "(0.02/0.12 * vtx_mass * (vtx_z - (-0.7 + 1.4/0.12 * vtx_mass))) / min_y0"
+    bins: 100
+    x_min: -5.0
+    x_max:  5.0
+    x_label: "$\\frac{\\epsilon_{A'}(m, z)}{\\min|y_0|}$"
+    log_y: true
+
+
+# ---------------------------------------------------------------------------
+# Step 1: Signal normalization
+#
+# Counts N_data in norm_region (norm_presel) per mass bin and computes the
+# Eq. 4 expected signal yield for each (sample, eps2, mass) combination.
+# Results are written to a JSON file and cached; subsequent runs skip
+# recomputation if use_cached: true and the file already exists.
+#
+# For analytic samples, per-region acceptance is null (no event arrays).
+# For MC-based samples, acceptance = n_mc_region / n_mc_norm_region is
+# computed from lifetime-weighted event counts and stored in the JSON.
+# ---------------------------------------------------------------------------
+plots:
+  # ---------------------------------------------------------------------------
+  # Step 1 — compute expected signal yields, write JSON
+  # ---------------------------------------------------------------------------
+  - name: signal_norm_ap
+    plot_type: signal_norm
+    samples: [data, ap_90, ap_120, ap_150, ap_180]
+    regions: [inclusive, L1L1, L1L2, L2L2]
+    signal_norm:
+      mass_variable: "vtx_mass"
+      norm_region: "norm_presel"
+      mass_scan_min:  0.060
+      mass_scan_max:  0.200
+      mass_scan_step: 0.010
+      mass_window_half_width: 0.0005
+      output_json: "signal_norm.json"
+      use_cached: false
+
+  # ---------------------------------------------------------------------------
+  # Step 2 — overlay signal against data in the normalization region
+  #
+  # The MC signal sample (ap_120_mc) is loaded fresh, lifetime-weighted at
+  # eps2_to_show, and scaled so its integral in a 1 MeV window around
+  # mass_to_show equals the Eq. 4 expected yield from the JSON.
+  # Data and BG MC come from the standard histogram pipeline (norm_region,
+  # no mass cut applied to the plotted events).
+  # ---------------------------------------------------------------------------
+  - name: signal_overlay_ap
+    plot_type: signal_overlay
+    histograms: 
+      - vtx_mass
+      - vtx_chi2
+      - vtx_prob
+      - psum
+      - ele_pz
+      - ele_px
+      - ele_py
+      - ele_p
+      - ele_nhits
+      - ele_chi2
+      - ele_d0
+      - ele_z0
+      - pos_pz
+      - pos_px
+      - pos_py
+      - pos_p
+      - pos_nhits
+      - pos_chi2
+      - pos_d0
+      - pos_z0
+      - ele_clus_energy
+      - pos_clus_energy
+      - ele_track_time
+      - pos_track_time
+      - ele_clus_time
+      - pos_clus_time
+      - min_y0
+      - vtx_proj_sig
+      - tight_ap_ratio
+      - vtx_x
+      - vtx_y
+      - vtx_z
+      - clus_dt
+
+    samples: [data, tritrig, wab, ap_120_mc]
+    regions: [L1L1]
+    data_sample: data
+    signal_overlay:
+      signal_norm_json: "signal_norm.json"
+      eps2_values: [5.0e-9, 1.0e-9, 1.0e-8]
+      mass_to_show: 0.120   # normalization reference point [GeV]

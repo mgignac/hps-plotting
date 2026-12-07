@@ -1,0 +1,59 @@
+tree: "preselection"
+output_dir: "plots/pass6dev_v1_psum_nosmear/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/data/recon/pass6dev_v10/test/lumi.txt
+
+# pass6dev/v1 data vs summed (stacked) tritrig + WAB, psum only, with
+# UNSMEARED MC (tritrig_v6 / wab_v6). Smeared version: config_pass6dev_v1_psum.yaml.
+# Sample setup follows config.yaml: MC is lumi-scaled from summary.json with the
+# per-event "weight". Unlike config.yaml, no truth-link selection and no
+# v12-tuned scale factors (1.02 / 0.6) or separate out-of-time sample are
+# applied: each MC sample enters in full with scale 1.0.
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/data_v6
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: tridents
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/tritrig_v6
+    sample_type: background
+    label: "Tridents"
+    color: "#e74c3c"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: wab
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/wab_v6
+    sample_type: background
+    label: "WAB"
+    color: "#3498db"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+regions:
+  - name: loose
+    selection: ""
+    label: "Loose"
+
+histograms:
+  - name: psum
+    variable: psum_scalar
+    bins: 50
+    x_min: 0.0
+    x_max: 6.0
+    x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
+
+plots:
+  - name: stack_loose
+    plot_type: stack
+    histograms: [psum]
+    regions: [loose]
+    samples: [data, tridents, wab]
+    data_sample: data

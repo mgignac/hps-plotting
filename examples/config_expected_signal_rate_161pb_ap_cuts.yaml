@@ -1,0 +1,99 @@
+output_dir: "plots/expected_signal_rate_161pb_ap_cuts/"
+output_format: "pdf"
+
+# ---------------------------------------------------------------------------
+# Luminosity (pb^-1)
+# Full 2021 dataset (100% sample equivalent).
+# ---------------------------------------------------------------------------
+luminosity_pb: 161.0
+
+# ---------------------------------------------------------------------------
+# Additional event-level selection applied to both background (dN/dm) and
+# signal MC (efficiency numerator).  Truth MC is NOT filtered (generator level).
+# ---------------------------------------------------------------------------
+selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (fabs(max_y0err) < 0.07)"
+
+# ---------------------------------------------------------------------------
+# Aliases (same format as other hpsplot configs)
+# ---------------------------------------------------------------------------
+aliases:
+  vertex_mass:  "vertex./vertex.invM_"
+  vertex_z:     "vertex./vertex.pos_.fZ"
+  true_ap_vtx_z: "true_ap./true_ap.vtx_z_"
+
+# ---------------------------------------------------------------------------
+# Physics expressions
+# ---------------------------------------------------------------------------
+
+# Radiative fraction polynomial (from makeExpSigE3pt7.py, Summer 2020 / 3.7 GeV).
+rad_frac_expr: "(-2.32204e-1 + 7.58935*x/1000 - 7.81378e1*(x/1000)**2 + 3.80505e2*(x/1000)**3 - 8.93101e2*(x/1000)**4 + 8.07483e2*(x/1000)**5)"
+
+# 2021 / 4.55 GeV radiative fraction — uncomment when ready.
+#rad_frac_expr: "(-1.28948684e-01 + 7.49564672e+00*(x/1000) - 1.18467019e+02*(x/1000)**2 + 8.86483892e+02*(x/1000)**3 - 3.13954474e+03*(x/1000)**4 + 4.22677239e+03*(x/1000)**5)"
+
+# Vertex z resolution [mm] as function of mass_GeV
+vtx_res_expr:  "(1.67213 - 9.81333*m + 20.0887*m**2)"
+
+# Mass resolution [MeV] as function of mass_MeV
+mass_res_expr: "(3.21662 - 7.07072e-3*x + 1.04779e-4*x**2)"
+
+# Half-width of mass window in units of mass_res
+mass_window_hw_sigmas: 1.4
+
+# Beam energy factor (E_beam[GeV] / 10) entering gcTau formula.
+beam_energy_factor: 0.455
+
+# ---------------------------------------------------------------------------
+# z-cut
+# ---------------------------------------------------------------------------
+z_cut_expr: "0.5*log(lumi_nb) + 7.4*vtx_res"
+
+# ---------------------------------------------------------------------------
+# eps2 scan
+# ---------------------------------------------------------------------------
+log_eps2_min:  -10.0
+log_eps2_max:   -6.9
+log_eps2_step:   0.01
+exc_threshold:   2.3
+
+# ---------------------------------------------------------------------------
+# Truth MC (pretrigger vtx_z — efficiency denominator, no selection applied)
+# ---------------------------------------------------------------------------
+truth_dir_pattern: "/sdf/data/hps/users/mgignac/output/ap_cuts/root_files/pass5_v9/ap{mass}/*.root"
+truth_tree:        "tree"
+truth_z_variable:  "vtx_z"
+truth_z_max_mm:    138.0
+
+# ---------------------------------------------------------------------------
+# Signal MC (preselection flat tuples — efficiency numerator)
+# ---------------------------------------------------------------------------
+signal_dir_pattern:      "/sdf/data/hps/physics2021/preselection/v11/ap_signal_smeared/ap{mass}MeV/*.root"
+signal_tree:             "preselection"
+signal_mass_variable:    "vertex_mass"
+signal_mass_unit:        "GeV"
+signal_true_z_variable:  "true_ap_vtx_z"
+signal_z_cut_variable:   "vertex_z"
+
+# ---------------------------------------------------------------------------
+# Background (data-driven)
+# ---------------------------------------------------------------------------
+bkg_mass_bin_mev: 10.0
+
+backgrounds:
+  - name: data_v11_1pc
+    dir_pattern: "/sdf/data/hps/physics2021/preselection/v11/data_1pc/*.root"
+    lumi_file:   "/sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt"
+    mass_variable: "vertex_mass"
+    mass_unit: "GeV"
+
+# ---------------------------------------------------------------------------
+# z histogram for efficiency computation
+# ---------------------------------------------------------------------------
+z_n_bins: 200
+z_lo_mm:  -50.0
+z_hi_mm:  150.0
+
+# ---------------------------------------------------------------------------
+# Mass points [MeV]
+# ---------------------------------------------------------------------------
+mass_points_mev: [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180]

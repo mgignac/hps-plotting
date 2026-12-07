@@ -1,0 +1,139 @@
+tree: "preselection"
+output_dir: "plots/displaced_pass5/run14185/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/data/recon/pass5_v9/merged/merge-batch-1/lumi.txt
+
+# Displaced (UnconstrainedV0Vertices_KF) data/MC, pass5 preselection
+# (config_displaced_2021_pass5.py: run-by-run momentum scale on data, MC smeared with
+# truth match). Data: run 14185 only (one merge-batch-1 file, the whole run in that batch).
+# MC: pass5_v9 14272 hitSmearKill tritrig + WAB, lumi-scaled from summary.json.
+
+aliases:
+  ele_px: "ele./ele.px_"
+  ele_py: "ele./ele.py_"
+  ele_pz: "ele./ele.pz_"
+  pos_px: "pos./pos.px_"
+  pos_py: "pos./pos.py_"
+  pos_pz: "pos./pos.pz_"
+  ele_nhits: "ele./ele.track_/ele.track_.n_hits_"
+  pos_nhits: "pos./pos.track_/pos.track_.n_hits_"
+  vtx_invM: "vertex./vertex.invM_"
+  vtx_chi2: "vertex./vertex.chi2_"
+  vtx_z: "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/data_1pc
+    sample_type: data
+    label: "Data (run 14185)"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    runs: [14185]
+
+  - name: tridents
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/tritrig_smeared
+    sample_type: background
+    label: "Tridents"
+    color: "#e74c3c"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+  - name: wab
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/wab_smeared
+    sample_type: background
+    label: "WAB"
+    color: "#3498db"
+    weight: "weight"
+    scale: 1.0
+    lumi_scale: true
+
+regions:
+  - name: presel
+    selection: ""
+    label: "Displaced preselection"
+
+histograms:
+  - name: vtx_mass
+    variable: vtx_invM
+    bins: 60
+    x_min: 0.0
+    x_max: 0.24
+    x_label: "$m_{vtx}$ (UC) [GeV]"
+
+  - name: vtx_mass_log
+    variable: vtx_invM
+    bins: 60
+    x_min: 0.0
+    x_max: 0.24
+    x_label: "$m_{vtx}$ (UC) [GeV]"
+    log_y: true
+
+  - name: trk_mass
+    variable: trk_invM
+    bins: 60
+    x_min: 0.0
+    x_max: 0.24
+    x_label: "$m_{e^+e^-}$ (standalone tracks) [GeV]"
+
+  - name: psum
+    variable: psum
+    bins: 50
+    x_min: 1.0
+    x_max: 4.2
+    x_label: "$|\\vec{p}_{e^-} + \\vec{p}_{e^+}|$ [GeV]"
+
+  # vertex-fitted momenta before any correction (data run scale / MC smearing)
+  - name: psum_uncorr
+    variable: "sqrt((ele_px_postfit + pos_px_postfit)**2 + (ele_py_postfit + pos_py_postfit)**2 + (ele_pz_postfit + pos_pz_postfit)**2)"
+    bins: 50
+    x_min: 1.0
+    x_max: 4.2
+    x_label: "$|\\vec{p}_{e^-} + \\vec{p}_{e^+}|$ before corrections [GeV]"
+
+  - name: vtx_chi2
+    variable: vtx_chi2
+    bins: 50
+    x_min: 0.0
+    x_max: 50.0
+    x_label: "$\\chi^2_{vtx}$ (UC)"
+    log_y: true
+
+  - name: ele_p
+    variable: "sqrt(ele_px**2 + ele_py**2 + ele_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^-}$ [GeV]"
+
+  - name: pos_p
+    variable: "sqrt(pos_px**2 + pos_py**2 + pos_pz**2)"
+    bins: 50
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "$p^{e^+}$ [GeV]"
+
+  - name: ele_nhits
+    variable: ele_nhits
+    bins: 7
+    x_min: 8
+    x_max: 15
+    x_label: "$N_{hits}^{e^-}$"
+
+  - name: pos_nhits
+    variable: pos_nhits
+    bins: 5
+    x_min: 10
+    x_max: 15
+    x_label: "$N_{hits}^{e^+}$"
+
+plots:
+  - name: stack
+    plot_type: stack
+    histograms: [vtx_mass, vtx_mass_log, trk_mass, psum, psum_uncorr, vtx_chi2, ele_p, pos_p, ele_nhits, pos_nhits]
+    regions: [presel]
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    samples: [tridents, wab, data]
+    data_sample: data

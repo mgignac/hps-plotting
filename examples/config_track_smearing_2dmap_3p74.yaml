@@ -1,0 +1,96 @@
+# 2D momentum-resolution map, 3.74 GeV FEE dataset.
+#
+# Slice the tracks simultaneously in phi0 (x) AND tanLambda (y); in every
+# (phi0, tanLambda) cell fit the FEE momentum distribution and extract the
+# resolution.  Because the FEE momentum is a delta function (fixed beam energy),
+# the fitted width IS the momentum resolution, so this maps sigma_data, sigma_mc,
+# and the derived smearing sqrt(sigma_data^2 - sigma_mc^2) over the (phi0,
+# tanLambda) acceptance plane.
+#
+# smearing_type: relative  -> the map reports sigma/mu, so the (small) scale
+# variation across the plane drops out and what remains is purely resolution.
+#
+# BINNING: deliberately coarse, with WIDER bins at high |phi0| and high |tanLambda|
+# where statistics run out (x_edges / y_edges give non-uniform bins).  The central
+# tanLambda bin straddles the top/bottom dead zone (tan lambda ~ 0) and will blank
+# out -- that is expected.  Run in the `all` region so both volumes populate the
+# map according to the sign of tanLambda.
+
+tree: "tracks"
+output_dir: "plots/track_smearing_2dmap_3p74/"
+output_format: "pdf"
+beam_energy: 3.74  # GeV
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/data/all.root
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    derive_smearing: false
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+  - name: top
+    selection: "track_volume == 0"
+    label: "Top"
+
+  - name: bot
+    selection: "track_volume == 1"
+    label: "Bottom"
+
+histograms:
+  # 3D histogram: x = phi0, y = tanLambda (both slicing axes), z = p (fitted axis).
+  # x_edges / y_edges are non-uniform -- narrow in the well-populated core,
+  # wide in the low-statistics tails.
+  - name: p_map_phi_tanl
+    variable: track_phi0                 # x slicing axis
+    x_label: "$\\phi_0$"
+    x_edges: [-0.10, -0.04, 0.0, 0.04, 0.08, 0.12, 0.20]
+    y_variable: track_tan_lambda         # y slicing axis
+    y_label_2d: "tan$\\lambda$"
+    y_edges: [-0.06, -0.03, -0.012, 0.012, 0.03, 0.06]
+    z_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"  # fitted axis
+    z_bins: 50
+    z_min: 2.0
+    z_max: 6.0
+    z_label_3d: "$p$ [GeV]"
+
+plots:
+  - name: smearing_p_map
+    plot_type: smearing
+    histograms:
+      - p_map_phi_tanl
+    regions:
+      - all
+    samples: [data, mc_unsmeared]
+    smearing:
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: relative
+      fit_range: [2.2, 5.2]       # GeV: FEE peak region
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_2dmap_3p74/smearing_p_map.json"
+      scale_panel: false

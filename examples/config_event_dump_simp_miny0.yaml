@@ -1,0 +1,33 @@
+# Event dump of the two inclusive SIMP min_y0 selections (from
+# config_abcd_simp_v11_1pc_inclusive_opt6126.yaml), to investigate the data
+# events that survive the displaced cut and ask whether they look signal-like.
+#
+# Baseline (opt6126):  isL1L1 & psum in [1.5,3.0] & vtx_proj_sig < 2.8 & vertex_z > 5 mm
+# Two signal-region min_y0 thresholds: 0.24 and 0.32.
+# Mass window: 150 MeV SIMP point, +/-1.7*sigma(m) = [0.1439, 0.1561] GeV
+#   sigma(m) = 0.0025169 - 0.0133 m + 0.137 m^2 (L1L1).
+# Compared against the v11 SIMP 150 MeV MC point.
+tree: "preselection"
+output: "event_dump/simp_miny0_investigation.json"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+
+  - name: simp_150
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp150MeV
+    sample_type: signal
+
+regions:
+  - name: simp_min_y0_0p24
+    label: "SIMP 150 MeV, min_y0 > 0.24"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.24) & (vertex_mass > 0.1439) & (vertex_mass < 0.1561)"
+
+  - name: simp_min_y0_0p32
+    label: "SIMP 150 MeV, min_y0 > 0.32"
+    selection: "isL1L1 & (psum > 1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.32) & (vertex_mass > 0.1439) & (vertex_mass < 0.1561)"

@@ -1,0 +1,55 @@
+tree: "preselection"
+output: "event_dump/events.json"
+
+aliases:
+  vertex_mass:   "vertex./vertex.invM_"
+  vertex_z:      "vertex./vertex.pos_.fZ"
+  true_ap_vtx_z: "true_ap.vtx_z_"
+  ele_y0:        "ele./ele.track_/ele.track_.z0_"
+  pos_y0:        "pos./pos.track_/pos.track_.z0_"
+  ele_py:        "ele./ele.py_"
+  pos_py:        "pos./pos.py_"
+  ele_px:        "ele./ele.px_"
+  pos_px:        "pos./pos.px_"
+  ele_pz:        "ele./ele.pz_"
+  pos_pz:        "pos./pos.pz_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v12/data_1pc/
+    sample_type: data
+
+  - name: ap_60
+    directory: /sdf/data/hps/physics2021/preselection/v12/ap_signal_smeared/ap60MeV
+    sample_type: signal
+    # Lifetime reweight for eps2=1e-9 (ctau=1.3515 mm)
+    weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 1.3515)) / (true_ap_betagamma * 1.3515)"
+    max_events: 200
+
+  - name: ap_120
+    directory: /sdf/data/hps/physics2021/preselection/v12/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    # Lifetime reweight for eps2=1e-8 (ctau=0.06758 mm)
+    weight: "weight * 1500.0 * exp(-(true_ap_vtx_z + 1.1) / (true_ap_betagamma * 0.06758)) / (true_ap_betagamma * 0.06758)"
+    max_events: 200
+
+regions:
+  - name: window_60mev
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig < 2.8) & (min_y0 > 0.20) & (vertex_mass > 0.055) & (vertex_mass < 0.065)"
+    label: "60 MeV window"
+
+  - name: window_120mev
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig < 2.8) & (min_y0 > 0.20) & (vertex_mass > 0.115) & (vertex_mass < 0.125)"
+    label: "120 MeV window"
+
+  # Same as window_60mev/window_120mev, but the min_y0 cut is replaced by a cut
+  # on the y0 product significance (product of ele/pos y0 divided by its full
+  # propagated error):
+  #   ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)^2 + (ele_y0 * pos_y0err)^2) < -5
+  - name: window_60mev_z0sig
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig < 2.8) & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < -5.0) & (vertex_z > 5.0) & (vertex_mass > 0.055) & (vertex_mass < 0.065)"
+    label: "60 MeV window, z0 product sig < -5, z > 5 mm"
+
+  - name: window_120mev_z0sig
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig < 2.8) & ((ele_y0 * pos_y0 / sqrt((pos_y0 * ele_y0err)**2 + (ele_y0 * pos_y0err)**2)) < -5.0) & (vertex_z > 5.0) & (vertex_mass > 0.115) & (vertex_mass < 0.125)"
+    label: "120 MeV window, z0 product sig < -5, z > 5 mm"

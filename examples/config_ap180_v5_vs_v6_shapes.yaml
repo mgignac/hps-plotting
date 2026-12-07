@@ -1,0 +1,129 @@
+tree: "preselection"
+output_dir: "plots/ap180_v5_vs_v6_shapes/"
+output_format: "pdf"
+
+# Displaced A' 180 MeV shape comparison, pass6dev/v1 preselection:
+#   v5  ap_v5_old_smeared/ap180MeV    (HPS_Run2021Pass1_v9 detector, old recon) -- reference (markers; ratio = v5 / v6)
+#   v6  ap_v6_fixbs_smeared/ap180MeV  (v6 recon, fixed beam position)
+# Shapes only: each sample normalized to unit area. Regions: all preselected vertices, and A' daughters (isRadEle).
+# Core Gaussian fits on track z0 (mu/sigma in um, not centered); for displaced decays z0 has no narrow core, so
+# the fits are only meaningful for the near-prompt part. Fits in z0_fits.json.
+
+aliases:
+  ele_z0: "ele./ele.track_/ele.track_.z0_"
+  true_z: "true_ap./true_ap.vtx_z_"
+  pos_z0: "pos./pos.track_/pos.track_.z0_"
+
+samples:
+  - name: v5
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v5_old_smeared/ap180MeV
+    sample_type: data
+    label: "displaced A' 180 MeV, v5 (old)"
+    color: "black"
+    weight: "1.0"
+
+  - name: v6
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v6_fixbs_smeared/ap180MeV
+    sample_type: signal
+    label: "displaced A' 180 MeV, v6 (fixed beam pos.)"
+    color: "#d62728"
+    weight: "1.0"
+
+regions:
+  - name: all
+    selection: ""
+    label: "preselection"
+  - name: radele
+    selection: "isRadEle == 1"
+    label: "A' daughters (isRadEle)"
+  # The two samples have different true decay-length distributions (v6 median 43.5 mm vs v5 40.0 mm),
+  # which drives inclusive min_y0 / z0 differences; these slices compare at fixed decay length.
+  - name: radele_z_m5_5
+    selection: "isRadEle == 1 and true_z >= -5 and true_z < 5"
+    label: "A' daughters, true $z$ in [-5, 5) mm"
+  - name: radele_z_5_20
+    selection: "isRadEle == 1 and true_z >= 5 and true_z < 20"
+    label: "A' daughters, true $z$ in [5, 20) mm"
+  - name: radele_z_20_50
+    selection: "isRadEle == 1 and true_z >= 20 and true_z < 50"
+    label: "A' daughters, true $z$ in [20, 50) mm"
+
+histograms:
+  - name: min_y0
+    variable: min_y0
+    bins: 60
+    x_min: 0.0
+    x_max: 1.5
+    x_label: "min $|y_0|$ [mm]"
+
+  - name: min_y0_log
+    variable: min_y0
+    bins: 60
+    x_min: 0.0
+    x_max: 3.0
+    x_label: "min $|y_0|$ [mm]"
+    log_y: true
+
+  - name: min_y0_vtx_proj
+    variable: min_y0_vtx_proj
+    bins: 60
+    x_min: 0.0
+    x_max: 1.5
+    x_label: "$\\min |y_0^{vtx-proj}|$ [mm]"
+    log_y: true
+
+  - name: ele_z0
+    variable: ele_z0
+    bins: 120
+    x_min: -0.6
+    x_max: 0.6
+    x_label: "$e^-$ track $z_0$ [mm]"
+
+  - name: pos_z0
+    variable: pos_z0
+    bins: 120
+    x_min: -0.6
+    x_max: 0.6
+    x_label: "$e^+$ track $z_0$ [mm]"
+
+  - name: ele_z0_wide
+    variable: ele_z0
+    bins: 100
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$e^-$ track $z_0$ [mm]"
+    log_y: true
+
+  - name: pos_z0_wide
+    variable: pos_z0
+    bins: 100
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$e^+$ track $z_0$ [mm]"
+    log_y: true
+
+plots:
+  - name: y0
+    plot_type: overlay
+    normalize: true
+    histograms: [min_y0, min_y0_log, min_y0_vtx_proj, ele_z0_wide, pos_z0_wide]
+    regions: [all, radele, radele_z_m5_5, radele_z_5_20, radele_z_20_50]
+    samples: [v5, v6]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v6"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+
+  - name: z0
+    plot_type: overlay
+    normalize: true
+    histograms: [ele_z0, pos_z0]
+    regions: [all, radele_z_m5_5]
+    samples: [v5, v6]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v6"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit: {function: gaussian, sample: [v5, v6], core_sigma: 1.5, param_scale: 1000.0, param_units: "µm", json_output: plots/ap180_v5_vs_v6_shapes/z0_fits.json}

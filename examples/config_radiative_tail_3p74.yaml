@@ -1,0 +1,159 @@
+# Radiative-tail study for the 3.74 GeV FEE dataset.
+# 2D maps of peak-normalized momentum (p / p_peak) vs various quantities, to see
+# where the low-momentum radiative tail (p / p_peak < 1) comes from.
+# Each x-column is normalized to unit area (conditional density), and a per-column
+# median + 16/84% quantile profile is overlaid.
+#
+# Same data inputs as config_track_smearing.yaml (3.74 GeV FEE v1).
+
+tree: "tracks"
+output_dir: "plots/radiative_tail_3p74_v1/"
+output_format: "pdf"
+beam_energy: 3.74
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_omega:       "track./track.omega_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_z0:          "track./track.z0_"
+  track_d0:          "track./track.d0_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+  track_time:        "track./track.track_time_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/data/all.root
+    sample_type: data
+    label: "Data"
+    color: "black"
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+
+# E/p constrained within 5% of unity: removes the bremsstrahlung population
+# (radiative tracks carry E/p > 1), so the maps show the residual tail after the
+# radiative component is cut away.
+regions:
+  - name: all
+    selection: "track_chi2 > 0 and abs(eop - 1) < 0.05"
+    label: "All tracks, $|E/p-1|<$0.05"
+  - name: top
+    selection: "track_volume == 0 and abs(eop - 1) < 0.05"
+    label: "Top, $|E/p-1|<$0.05"
+  - name: bot
+    selection: "track_volume == 1 and abs(eop - 1) < 0.05"
+    label: "Bottom, $|E/p-1|<$0.05"
+
+plots:
+  # --- geometry / track-parameter dependence (run in all/top/bot) ---
+
+  - name: tail_vs_tanlambda
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: track_tan_lambda
+      x_label: "tan$\\lambda$"
+      x_min: -0.06
+      x_max: 0.06
+      x_bins: 48
+
+  - name: tail_vs_phi0
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: track_phi0
+      x_label: "$\\phi_0$"
+      x_min: -0.1
+      x_max: 0.2
+      x_bins: 48
+
+  - name: tail_vs_z0
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: track_z0
+      x_label: "$z_0$ [mm]"
+      x_min: -0.25
+      x_max: 0.25
+      x_bins: 50
+
+  - name: tail_vs_d0
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: track_d0
+      x_label: "$d_0$ [mm]"
+      x_min: -1.5
+      x_max: 1.5
+      x_bins: 50
+
+  - name: tail_vs_chi2
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: track_chi2
+      x_label: "track $\\chi^2$"
+      x_min: 0.0
+      x_max: 40.0
+      x_bins: 40
+
+  # --- event-level multiplicity (requested) ---
+  # NOTE: in this FEE ntuple n_tracks_intime is 0/1 and n_clusters_intime is
+  # always 1 (fixed by the selection), so these maps are degenerate (1-2 columns)
+  # and carry little information — kept for completeness.
+
+  - name: tail_vs_ntracks_intime
+    plot_type: tail_map
+    samples: [data]
+    regions: [all]
+    tail_map:
+      x_variable: n_tracks_intime
+      x_label: "$N_{\\rm tracks}$ (in-time)"
+      x_min: -0.5
+      x_max: 3.5
+      x_bins: 4
+
+  - name: tail_vs_nclusters_intime
+    plot_type: tail_map
+    samples: [data]
+    regions: [all]
+    tail_map:
+      x_variable: n_clusters_intime
+      x_label: "$N_{\\rm clusters}$ (in-time)"
+      x_min: -0.5
+      x_max: 3.5
+      x_bins: 4
+
+  # --- E/p: directly sensitive to bremsstrahlung (track loses p, ECAL keeps E) ---
+
+  - name: tail_vs_eop
+    plot_type: tail_map
+    samples: [data]
+    regions: [all, top, bot]
+    tail_map:
+      x_variable: eop
+      x_label: "$E/p$"
+      x_min: 0.7
+      x_max: 1.6
+      x_bins: 45
+
+  - name: tail_vs_track_time
+    plot_type: tail_map
+    samples: [data]
+    regions: [all]
+    tail_map:
+      x_variable: track_time
+      x_label: "track time [ns]"
+      x_bins: 50

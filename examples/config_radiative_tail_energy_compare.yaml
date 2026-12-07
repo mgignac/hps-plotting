@@ -1,0 +1,80 @@
+# Energy comparison of the peak-normalized momentum (p / p_peak) radiative tail.
+# Two overlay plots: one for data (1.92 vs 3.74 GeV), one for MC (1.92 vs 3.74 GeV).
+# Each sample's p is divided by its OWN fitted Gaussian peak (normalize_by_mean: "fit"),
+# so all curves center at 1 and only the shape (core width + radiative low-p tail)
+# differs. If bremsstrahlung were scale-invariant, the two energies should overlay.
+#
+# Same inputs as config_track_smearing.yaml (3.74, v1) and
+# config_track_smearing_1p92.yaml (1.92, v2).
+
+tree: "tracks"
+output_dir: "plots/radiative_tail_energy_compare/"
+output_format: "pdf"
+
+aliases:
+  track_px:     "track./track.px_"
+  track_py:     "track./track.py_"
+  track_pz:     "track./track.pz_"
+  track_chi2:   "track./track.chi2_"
+  track_volume: "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data_1p92
+    directory: /sdf/data/hps/physics2021/fee_ana/v2/1p92/data
+    sample_type: data
+    label: "Data 1.92 GeV"
+    color: "#1f77b4"      # blue = 1.92 GeV
+
+  - name: data_3p74
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/data/all.root
+    sample_type: data
+    label: "Data 3.74 GeV"
+    color: "#d62728"      # red = 3.74 GeV
+
+  - name: data_4p55
+    directory: /sdf/data/hps/physics2021/fee_ana/v3/4p55/data/run_10068
+    sample_type: data
+    label: "Data 4.55 GeV (run 10068)"
+    color: "#2ca02c"      # green = 4.55 GeV
+
+  - name: mc_1p92
+    directory: /sdf/data/hps/physics2021/fee_ana/v3/1p92/beam
+    sample_type: background
+    label: "MC 1.92 GeV"
+    color: "#1f77b4"
+
+  - name: mc_3p74
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/beam
+    sample_type: background
+    label: "MC 3.74 GeV"
+    color: "#d62728"
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+histograms:
+  - name: p_norm
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    normalize_by_mean: "fit"     # divide by each sample's own fitted peak
+    bins: 60
+    x_min: 0.7
+    x_max: 1.3
+    x_label: "$p / p_{\\rm peak}$"
+    log_y: true                  # log scale so the radiative tail is visible
+
+plots:
+  - name: overlay_data_energy
+    plot_type: overlay
+    normalize: true              # unit-area, so shapes compare directly
+    samples: [data_1p92, data_3p74, data_4p55]
+    regions: [all]
+    histograms: [p_norm]
+
+  - name: overlay_mc_energy
+    plot_type: overlay
+    normalize: true
+    samples: [mc_1p92, mc_3p74]
+    regions: [all]
+    histograms: [p_norm]

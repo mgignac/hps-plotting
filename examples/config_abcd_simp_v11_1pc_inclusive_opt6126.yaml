@@ -1,0 +1,199 @@
+tree: "preselection"
+output_dir: "plots/abcd_simps_v11_10pc_inclusive_opt6126_sb3p5/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# Inclusive (non-z0-binned) L1L1 version of
+# config_abcd_simp_v11_1pc_miny0_bins_opt6126.yaml.
+# The two |z0| (min_y0) bin edges of the L1L1 binned version (0.24 and 0.32)
+# are each used as the inclusive signal-region threshold:
+#   cut0p24 -> signal region min_y0 > 0.24
+#   cut0p32 -> signal region min_y0 > 0.32
+# Base cuts unchanged (psum in [1.5,3.0]). Mass scanned 50-250 MeV @ 1 MeV.
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_10pc/
+    sample_type: data
+    label: "Data (2021, 10%, v11)"
+    color: "black"
+
+regions:
+  - name: L1L1
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0)"
+    label: "L1L1"
+  # Looser min_y0 signal region (the 0.24 edge), for the histogrammed mass plot.
+  - name: L1L1_sr_cut0p24
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5.0) & (min_y0 > 0.24)"
+    label: "L1L1, $\\min|y_0| > 0.24$"
+
+histograms:
+  - name: mass
+    variable: "vertex_mass"
+    bins: 60
+    x_min: 0.02
+    x_max: 0.22
+    x_label: "$m_{e^+e^-}$ [GeV]"
+
+plots:
+
+  # ===== Histogrammed invariant mass, looser min_y0 selection =====
+
+  - name: mass_L1L1_cut0p24
+    plot_type: stack
+    histograms: [mass]
+    samples: [data]
+    data_sample: data
+    regions: [L1L1_sr_cut0p24]
+
+  # ===== L1L1 inclusive, cut at first bin edge (0.24) =====
+
+  - name: abcd_L1L1_cut0p24
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v11_10pc_inclusive_opt6126_sb3p5/results_L1L1_cut0p24.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  # ===== L1L1 inclusive, second bin edge (0.32) =====
+
+  - name: abcd_L1L1_cut0p32
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.32
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v11_10pc_inclusive_opt6126_sb3p5/results_L1L1_cut0p32.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  # ===== L1L1 inclusive, displaced cut (0.44) =====
+
+  - name: abcd_L1L1_cut0p44
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.44
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v11_10pc_inclusive_opt6126_sb3p5/results_L1L1_cut0p44.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  # ===== L1L1 inclusive, tighter displaced cut (0.58) =====
+
+  - name: abcd_L1L1_cut0p58
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.58
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v11_10pc_inclusive_opt6126_sb3p5/results_L1L1_cut0p58.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0

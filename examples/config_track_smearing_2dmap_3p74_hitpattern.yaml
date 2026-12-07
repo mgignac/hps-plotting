@@ -1,0 +1,151 @@
+# 2D momentum-resolution maps split by SVT HIT PATTERN, 3.74 GeV FEE dataset (v4).
+#
+# v4 adds a flat per-track `hit_pattern` branch: a 14-bit mask (popcount ==
+# n_hits) over 7 layers x 2 sensors.  Empirically:
+#   * bit index b  ->  layer = b//2 + 1,  sensor = "A" (b even) or "B" (b odd)
+#   * bit 0/1 = L1 A/B, ... bit 12/13 = L7 A/B (the last, outermost layer)
+#   * full track  = 16383  (all 14 bits set)
+#   * bit 8 (L5 sensor A) is only ~58% efficient -> a known-inefficient L5
+#     sensor, which is why 16127 (full minus bit 8) is the 2nd most common
+#     pattern in data.
+#
+# GOAL: does the hit pattern correlate with a resolution loss?  We redo the
+# (phi0, tanLambda) momentum-resolution map (see config_track_smearing_2dmap_3p74
+# .yaml) independently for a handful of hit-pattern categories, each its own
+# region + plot config:
+#   * full          : the best pattern, all 14 sensors hit (reference)
+#   * L7 sensor A/B missing : last layer missing one sensor (else full)
+#   * L5 sensor A/B missing : layer-5 missing one sensor (else full)
+#   * require L1 & L2       : inclusive -- both inner layers fully hit
+# The single-sensor-missing categories use EXACT patterns (full minus one bit)
+# so the effect of that one missing sensor is isolated cleanly.
+#
+# AXIAL vs STEREO: which of sensor A/B is the axial (bend / momentum-measuring)
+# sensor is read OFF THIS STUDY -- missing the axial hit should degrade the
+# momentum resolution (sigma_z/<z>) more than missing the stereo hit.
+#
+# `bit(hit_pattern, n)` is a whitelisted parser helper returning the n-th bit.
+# smearing_type: relative reports sigma/mu so the beam scale drops out.
+
+tree: "tracks"
+output_dir: "plots/track_smearing_2dmap_3p74_hitpattern/"
+output_format: "pdf"
+beam_energy: 3.74  # GeV
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+  # hit_pattern is a flat top-level branch -- usable directly, no alias needed.
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v4/3p74/data
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    derive_smearing: false
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v4/3p74/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  # Reference: the best pattern -- every layer, both sensors.
+  - name: full
+    selection: "track_chi2 > 0 and hit_pattern == 16383"
+    label: "Full (14/14)"
+
+  # Last layer (L7) missing exactly one sensor, everything else present.
+  - name: l7_sA_miss
+    selection: "track_chi2 > 0 and hit_pattern == 12287"   # 16383 - bit12
+    label: "L7 sensor A missing"
+  - name: l7_sB_miss
+    selection: "track_chi2 > 0 and hit_pattern == 8191"     # 16383 - bit13
+    label: "L7 sensor B missing"
+
+  # Layer 5 missing exactly one sensor, everything else present.
+  - name: l5_sA_miss
+    selection: "track_chi2 > 0 and hit_pattern == 16127"    # 16383 - bit8 (the inefficient one)
+    label: "L5 sensor A missing"
+  - name: l5_sB_miss
+    selection: "track_chi2 > 0 and hit_pattern == 15871"    # 16383 - bit9
+    label: "L5 sensor B missing"
+
+  # Inclusive: require both inner layers fully hit (any outer configuration).
+  - name: req_l1l2
+    selection: "track_chi2 > 0 and bit(hit_pattern,0)==1 and bit(hit_pattern,1)==1 and bit(hit_pattern,2)==1 and bit(hit_pattern,3)==1"
+    label: "Require L1 & L2"
+
+histograms:
+  # 3D histogram: x = phi0, y = tanLambda (slicing axes), z = p (fitted axis).
+  - name: p_map_phi_tanl
+    variable: track_phi0                 # x slicing axis
+    x_label: "$\\phi_0$"
+    x_edges: [-0.10, -0.04, 0.0, 0.04, 0.08, 0.12, 0.20]
+    y_variable: track_tan_lambda         # y slicing axis
+    y_label_2d: "tan$\\lambda$"
+    y_edges: [-0.06, -0.03, -0.012, 0.012, 0.03, 0.06]
+    z_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"  # fitted axis
+    z_bins: 50
+    z_min: 2.0
+    z_max: 6.0
+    z_label_3d: "$p$ [GeV]"
+
+plots:
+  - name: smearing_p_map_full
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [full]
+    samples: [data, mc_unsmeared]
+    smearing: &smear_map
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: relative
+      fit_range: [2.2, 5.2]       # GeV: 3.74 GeV FEE peak region
+      sigma_range: 1.5
+      scale_panel: false
+
+  - name: smearing_p_map_l7_sA
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [l7_sA_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_l7_sB
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [l7_sB_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_l5_sA
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [l5_sA_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_l5_sB
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [l5_sB_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map
+
+  - name: smearing_p_map_req_l1l2
+    plot_type: smearing
+    histograms: [p_map_phi_tanl]
+    regions: [req_l1l2]
+    samples: [data, mc_unsmeared]
+    smearing: *smear_map

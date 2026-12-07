@@ -1,0 +1,131 @@
+tree: "tracks"
+output_dir: "plots/fee_data_v5_vs_v10dev/"
+output_format: "pdf"
+
+# FEE (3.74 GeV) data track resolution: v5 recon vs v10-dev recon.
+#   v5      /sdf/data/hps/physics2021/fee_ana/v5/3p74/data         (run 14320) -- reference (markers)
+#   v10dev  /sdf/data/hps/physics2021/fee_ana/v5/3p74/data_v10dev  (run 14185)
+# Raw track collection (track./track.*), no scale correction, same selection as the smearing
+# derivation (config_track_smearing_v10dev_beamfix.yaml). NOTE: different runs.
+# Unit-normalized shapes; core Gaussian fit (mu +- 1.5 sigma) per sample, centered at 0 (fit.center),
+# quoted mu/sigma unshifted; all fits in fits.json.
+
+aliases:
+  track_omega:       "track./track.omega_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_phi0:        "track./track.phi0_"
+  track_z0:          "track./track.z0_"
+  track_d0:          "track./track.d0_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+  track_n_hits:      "track./track.n_hits_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: v5
+    directory: /sdf/data/hps/physics2021/fee_ana/v5/3p74/data
+    sample_type: data
+    label: "Data v5 (run 14320)"
+    color: "black"
+    weight: "1.0"
+
+  - name: v10dev
+    directory: /sdf/data/hps/physics2021/fee_ana/v5/3p74/data_v10dev
+    sample_type: signal
+    label: "Data v10-dev (run 14185)"
+    color: "#d62728"
+    weight: "1.0"
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+  - name: top
+    selection: "track_volume == 0"
+    label: "Top"
+  - name: bot
+    selection: "track_volume == 1"
+    label: "Bottom"
+
+histograms:
+  - name: p
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    bins: 80
+    x_min: 2.0
+    x_max: 6.0
+    x_label: "$p$ [GeV]"
+
+  - name: omega
+    variable: track_omega
+    bins: 80
+    x_min: -0.00012
+    x_max: 0.00012
+    x_label: "$\\omega$ [mm$^{-1}$]"
+
+  - name: z0
+    variable: track_z0
+    bins: 80
+    x_min: -0.4
+    x_max: 0.4
+    x_label: "$z_0$ [mm]"
+
+  - name: n_hits
+    variable: track_n_hits
+    bins: 7
+    x_min: 7.5
+    x_max: 14.5
+    x_label: "N hits"
+
+plots:
+  - name: p
+    plot_type: overlay
+    normalize: true
+    histograms: [p]
+    regions: [all, top, bot]
+    samples: [v5, v10dev]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v10-dev"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit: {function: gaussian, sample: [v5, v10dev], core_sigma: 1.5, center: true, param_scale: 1000.0, param_units: "MeV", json_output: plots/fee_data_v5_vs_v10dev/fits.json}
+
+  - name: omega
+    plot_type: overlay
+    normalize: true
+    histograms: [omega]
+    regions: [all, top, bot]
+    samples: [v5, v10dev]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v10-dev"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit: {function: gaussian, sample: [v5, v10dev], core_sigma: 1.5, center: true, param_scale: 1.0e+6, param_units: "1e-6/mm", json_output: plots/fee_data_v5_vs_v10dev/fits.json}
+
+  - name: z0
+    plot_type: overlay
+    normalize: true
+    histograms: [z0]
+    regions: [all, top, bot]
+    samples: [v5, v10dev]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v10-dev"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    fit: {function: gaussian, sample: [v5, v10dev], core_sigma: 1.5, center: true, param_scale: 1000.0, param_units: "µm", json_output: plots/fee_data_v5_vs_v10dev/fits.json}
+
+  - name: nhits
+    plot_type: overlay
+    normalize: true
+    histograms: [n_hits]
+    regions: [all]
+    samples: [v5, v10dev]
+    data_sample: v5
+    show_ratio: true
+    ratio_label: "v5 / v10-dev"
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0

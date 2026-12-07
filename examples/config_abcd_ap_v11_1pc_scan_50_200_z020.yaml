@@ -1,0 +1,58 @@
+tree: "preselection"
+output_dir: "plots/abcd_ap_v11_1pc_scan_50_200_z020/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+    label: "Data (2021, 1%, v11)"
+    color: "black"
+
+# L1L1 only, AP-model cuts
+regions:
+  - name: L1L1
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07)"
+    label: "L1L1"
+
+plots:
+
+  - name: abcd_scan_50_200mev_L1L1_z020
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0_vtx_proj"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.200
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.20
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.20
+      json_output: "plots/abcd_ap_v11_1pc_scan_50_200_z020/results_L1L1_z020.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0

@@ -1,0 +1,175 @@
+tree: "preselection"
+output_dir: "plots/simp_yield_150/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# f_rad polynomial (radiative fraction numerator)
+scaling_rad_frac: "-1.28948684e-01 + 7.49564672e+00*m - 1.18467019e+02*m**2 + 8.86483892e+02*m**3 - 3.13954474e+03*m**4 + 4.22677239e+03*m**5"
+
+# A_rad polynomial (radiative acceptance denominator for SIMP Step 2)
+scaling_rad_acceptance: "1.82049993 - 115.783879*m + 2945.21487*m**2 - 40106.2298*m**3 + 335623.687*m**4 - 1787209.96*m**5 + 5892242.12*m**6 - 10935451.7*m**7 + 8714811.51*m**8"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+# ---------------------------------------------------------------------------
+# Samples
+# ---------------------------------------------------------------------------
+# Three samples per mass point track the three stages of the SIMP yield:
+#
+#   Stage 1:  A' prompt yield          sarah_prompt_yield = N_b × (3πε²/2α) × f_rad × m/Δm
+#   Stage 2:  A' yield ÷ A_rad         aprime_rate = sarah_prompt_yield / A_rad(m)
+#   Stage 3a: full SIMP yield analytic  nsig = aprime_rate × (rho_frac + phi_frac)
+#   Stage 3b: full SIMP yield from MC   nsig = aprime_rate × (n_mc_az / n_mc_all)
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc
+    sample_type: data
+    label: "Data (2021, 1%)"
+    color: "black"
+
+  # ---- 120 MeV, eps2 = 1e-7 ------------------------------------------------
+  - name: ap_120
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 120 MeV"
+    color: "#1f77b4"
+    ap_mass: 0.120
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-7]
+
+  - name: simp_120_analytic
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 120 MeV (analytic)"
+    color: "#9467bd"
+    ap_mass: 0.120
+    simp:
+      alpha_d: 0.01
+      vd_mass_ratio: 0.6
+      pid_mass_ratio: 0.3333
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-7]
+
+  - name: simp_120_mc
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp120MeV
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 120 MeV (MC)"
+    color: "#2ca02c"
+    ap_mass: 0.120
+    simp:
+      alpha_d: 0.01
+      vd_mass_ratio: 0.6
+      pid_mass_ratio: 0.3333
+    eps2_scan:
+      analytic: false
+      z_branch: "true_vd.vtx_z_"
+      betagamma_branch: "true_vd_betagamma"
+      gen_length_mm: 1500.0
+      target_z_mm: -1.1
+      base_weight: "weight"
+      psum_branch: "psum"
+      signal_psum_min: 1.0
+      signal_psum_max: 3.0
+      signal_stages:
+        - name: L1L1
+          selection: "isL1L1"
+        - name: vtxsig
+          selection: "vtx_proj_sig < 2.8"
+      eps2_values: [1.0e-7]
+
+  # ---- 150 MeV, eps2 = 1e-6 ------------------------------------------------
+  - name: ap_150
+    directory: ""
+    sample_type: signal
+    signal_type: aprime
+    label: "A' 150 MeV"
+    color: "#17becf"
+    ap_mass: 0.150
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-6]
+
+  - name: simp_150_analytic
+    directory: ""
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 150 MeV (analytic)"
+    color: "#e377c2"
+    ap_mass: 0.150
+    simp:
+      alpha_d: 0.01
+      vd_mass_ratio: 0.6
+      pid_mass_ratio: 0.3333
+    eps2_scan:
+      analytic: true
+      eps2_values: [1.0e-6]
+
+  - name: simp_150_mc
+    directory: /sdf/data/hps/physics2021/preselection/v11/simp_signal_smeared/simp150MeV
+    sample_type: signal
+    signal_type: simp
+    label: "SIMP 150 MeV (MC)"
+    color: "#d62728"
+    ap_mass: 0.150
+    simp:
+      alpha_d: 0.01
+      vd_mass_ratio: 0.6
+      pid_mass_ratio: 0.3333
+    eps2_scan:
+      analytic: false
+      z_branch: "true_vd.vtx_z_"
+      betagamma_branch: "true_vd_betagamma"
+      gen_length_mm: 1500.0
+      target_z_mm: -1.1
+      base_weight: "weight"
+      psum_branch: "psum"
+      signal_psum_min: 1.0
+      signal_psum_max: 3.0
+      signal_stages:
+        - name: L1L1
+          selection: "isL1L1"
+        - name: vtxsig
+          selection: "vtx_proj_sig < 2.8"
+      eps2_values: [1.0e-6]
+
+# ---------------------------------------------------------------------------
+# Regions
+# ---------------------------------------------------------------------------
+regions:
+  - name: inclusive
+    selection: "(psum > 2.8)"
+    label: "Inclusive"
+
+# ---------------------------------------------------------------------------
+# Plot
+# ---------------------------------------------------------------------------
+plots:
+  - name: simp_yield_150
+    plot_type: abcd
+    samples: [data, ap_120, simp_120_analytic, simp_120_mc, ap_150, simp_150_analytic, simp_150_mc]
+    regions: [inclusive]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.150
+      mass_scan_step: 0.030
+      mass_window_half_width: 0.002
+      sideband_gap:           0.002
+      sideband_width:         0.010
+      signal_norm_hw:         0.001
+      z_signal_min:  0.22
+      z_signal_max:  1.0e+9
+      z_control_min: 0.0
+      z_control_max: 0.2
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      json_output: "plots/simp_yield_150/results.json"

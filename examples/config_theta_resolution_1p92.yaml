@@ -1,0 +1,88 @@
+# Theta (tanLambda) resolution study, 1.92 GeV FEE dataset.
+#
+# First-order look: the raw tanLambda distribution in data vs MC, each normalized
+# to unit area, with a Data/MC ratio panel. This is the tanLambda analogue of the
+# momentum (p) and curvature (omega) studies in config_track_smearing_1p92.yaml.
+#
+# NOTE: tanLambda is bimodal when both volumes are combined -- top tracks have
+# tanLambda > 0, bottom tracks tanLambda < 0, with a dead zone at tanLambda ~ 0.
+# The `all` region therefore shows two lobes; `top` and `bot` are the physically
+# meaningful single-peaked distributions to compare shape/width on.
+
+tree: "tracks"
+output_dir: "plots/theta_resolution_1p92/"
+output_format: "pdf"
+beam_energy: 1.92  # GeV
+
+# Both data and mc read the unsmeared `track` container (not track_smeared).
+aliases:
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_phi0:        "track./track.phi0_"
+  track_chi2:        "track./track.chi2_"
+  track_n_hits:      "track./track.n_hits_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v2/1p92/data
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v3/1p92/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+  - name: top
+    selection: "track_volume == 0"
+    label: "Top"
+
+  - name: bot
+    selection: "track_volume == 1"
+    label: "Bottom"
+
+histograms:
+  # Inclusive tanLambda (bimodal across both volumes).
+  - name: tanlambda
+    variable: track_tan_lambda
+    bins: 80
+    x_min: -0.08
+    x_max: 0.08
+    x_label: "tan$\\lambda$"
+
+  # Folded |tanLambda|: overlays the two volumes onto one single-peaked shape.
+  - name: abs_tanlambda
+    variable: "abs(track_tan_lambda)"
+    bins: 40
+    x_min: 0.0
+    x_max: 0.08
+    x_label: "|tan$\\lambda$|"
+
+  # phi0: bend-plane track angle. Like tanLambda, its width is acceptance-driven,
+  # not a resolution -- see the header note.
+  - name: phi0
+    variable: track_phi0
+    bins: 60
+    x_min: -0.1
+    x_max: 0.2
+    x_label: "$\\phi_0$"
+
+plots:
+  - name: overlay_tanlambda
+    plot_type: overlay
+    normalize: true          # unit area, so data/MC shapes compare directly
+    data_sample: data        # black markers + Data/MC ratio panel
+    samples: [data, mc_unsmeared]
+    regions: [all, top, bot]
+    histograms: [tanlambda, abs_tanlambda, phi0]

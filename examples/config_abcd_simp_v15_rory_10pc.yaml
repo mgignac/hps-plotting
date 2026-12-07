@@ -1,0 +1,250 @@
+tree: "preselection"
+output_dir: "plots/abcd_simps_v15_rory_10pc"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# min_y0 binning derived from:
+#   /sdf/group/hps/users/rodwyer1/run/reach_curves/optimization/output6126/
+# Each hit category has two |z0| (min_y0) bands. Base cuts as in
+# config_abcd_simp_v11_1pc_miny0_bins.yaml, except psum>1.5 to match the
+# output6126 cut order (psum in [1.5,3.0]). Mass scanned 50-400 MeV @ 1 MeV.
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_10pc/
+    sample_type: data
+    label: "Data (2021, 10%, v11)"
+    color: "black"
+
+regions:
+  - name: L1L1
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1)"
+    label: "L1L1"
+  - name: L1L2
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1)"
+    label: "L1L2"
+  - name: L2L2
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > -1.1)"
+    label: "L2L2"
+
+plots:
+
+  # ===== L1L1 =====
+
+  - name: abcd_L1L1_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  0.32
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L1L1_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  - name: abcd_L1L1_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.32
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L1L1_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  # ===== L1L2 =====
+
+  - name: abcd_L1L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.3
+      z_signal_max:  0.4
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L1L2_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  - name: abcd_L1L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.4
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L1L2_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  # ===== L2L2 =====
+
+  - name: abcd_L2L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.2
+      z_signal_max:  0.48
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L2L2_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0
+
+  - name: abcd_L2L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.400
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.48
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_rory_10pc/results_L2L2_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "10% dataset"
+          color: "royalblue"
+          linestyle: "--"
+          scale_factor: 10.788
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 100.0

@@ -1,0 +1,380 @@
+tree: "preselection"
+output_dir: "plots/abcd_simps_v15_majd_10pc_5mev"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+# 5 MeV-binned variant of config_abcd_simp_v15_majd_10pc.yaml.
+#   - ABCD scan: 50-250 MeV @ 5 MeV step (was 1 MeV, 50-400).
+#   - Also emits RAW (un-window-summed) invariant-mass histograms of the ABCD
+#     signal region A (high min_y0 band) for each region/bin, at BOTH 1 MeV and
+#     5 MeV binning. These are plain per-bin data counts (no sliding-window sum),
+#     the direct comparison to the ABCD n_a_obs curve.
+#   - vertex_z > 5 mm (displaced) cut, matching the majd_10pc run.
+#   - Lumi projections dropped (not needed).
+# Writes to a new output dir so the 1 MeV run is preserved.
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_10pc/
+    sample_type: data
+    label: "Data (2021, 10%, v11)"
+    color: "black"
+
+regions:
+  # --- ABCD base regions (min_y0 split done internally by ABCD) ---
+  - name: L1L1
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > 5)"
+    label: "L1L1"
+  - name: L1L2
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5)"
+    label: "L1L2"
+  - name: L2L2
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.9) & (vertex_z > 5)"
+    label: "L2L2"
+
+  # --- Signal region A (high min_y0 band) per ABCD bin, for raw histograms ---
+  - name: L1L1_A_bin1
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > 5) & (min_y0 > 0.24) & (min_y0 < 0.34)"
+    label: "L1L1 SR bin1 ($0.24<y_0<0.34$)"
+  - name: L1L1_A_bin2
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > 5) & (min_y0 > 0.34)"
+    label: "L1L1 SR bin2 ($y_0>0.34$)"
+  - name: L1L2_A_bin1
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.28) & (min_y0 < 0.48)"
+    label: "L1L2 SR bin1 ($0.28<y_0<0.48$)"
+  - name: L1L2_A_bin2
+    selection: "isL1L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.8) & (vertex_z > 5) & (min_y0 > 0.48)"
+    label: "L1L2 SR bin2 ($y_0>0.48$)"
+  - name: L2L2_A_bin1
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.9) & (vertex_z > 5) & (min_y0 > 0.46) & (min_y0 < 0.66)"
+    label: "L2L2 SR bin1 ($0.46<y_0<0.66$)"
+  - name: L2L2_A_bin2
+    selection: "isL2L2 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.9) & (vertex_z > 5) & (min_y0 > 0.66)"
+    label: "L2L2 SR bin2 ($y_0>0.66$)"
+
+  - name: L2L3
+    selection: "isL2L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.2) & (vertex_z > 5)"
+    label: "L2L3"
+  - name: L3L3
+    selection: "isL3L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 4.1) & (vertex_z > 5)"
+    label: "L3L3"
+
+  # --- L2L3 / L3L3 signal region A bands (raw histograms) ---
+  - name: L2L3_A_bin1
+    selection: "isL2L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.2) & (vertex_z > 5) & (min_y0 > 0.44) & (min_y0 < 0.74)"
+    label: "L2L3 SR bin1 ($0.44<y_0<0.74$)"
+  - name: L2L3_A_bin2
+    selection: "isL2L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 3.2) & (vertex_z > 5) & (min_y0 > 0.74)"
+    label: "L2L3 SR bin2 ($y_0>0.74$)"
+  - name: L3L3_A_bin1
+    selection: "isL3L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 4.1) & (vertex_z > 5) & (min_y0 > 0.42) & (min_y0 < 0.82)"
+    label: "L3L3 SR bin1 ($0.42<y_0<0.82$)"
+  - name: L3L3_A_bin2
+    selection: "isL3L3 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 4.1) & (vertex_z > 5) & (min_y0 > 0.82)"
+    label: "L3L3 SR bin2 ($y_0>0.82$)"
+
+histograms:
+  - name: mass_1mev
+    variable: "vertex_mass"
+    bins: 200
+    x_min: 0.050
+    x_max: 0.250
+    x_label: "$m_{e^+e^-}$ [GeV]"
+    y_label: "Events / 1 MeV"
+    log_y: true
+  - name: mass_5mev
+    variable: "vertex_mass"
+    bins: 40
+    x_min: 0.050
+    x_max: 0.250
+    x_label: "$m_{e^+e^-}$ [GeV]"
+    y_label: "Events / 5 MeV"
+    log_y: true
+
+plots:
+
+  # ===== Raw signal-region mass histograms (no window summing) =====
+  # One file per (region, histogram) -> 6 regions x 2 binnings = 12 files,
+  # named raw_mass_<region>_<mass_1mev|mass_5mev>.pdf
+  - name: raw_mass
+    plot_type: overlay
+    data_sample: data
+    samples: [data]
+    normalize: false
+    regions: [L1L1_A_bin1, L1L1_A_bin2, L1L2_A_bin1, L1L2_A_bin2, L2L2_A_bin1, L2L2_A_bin2, L2L3_A_bin1, L2L3_A_bin2, L3L3_A_bin1, L3L3_A_bin2]
+    histograms: [mass_1mev, mass_5mev]
+
+  # ===== L1L1 ABCD (5 MeV) =====
+
+  - name: abcd_L1L1_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  0.34
+      z_control_min: 0.0
+      z_control_max: 0.16
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L1L1_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0019717 - 0.0114 * m + 0.160 * m**2"
+
+  - name: abcd_L1L1_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.34
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L1L1_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0019717 - 0.0114 * m + 0.160 * m**2"
+
+  # ===== L1L2 ABCD (5 MeV) =====
+
+  - name: abcd_L1L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.28
+      z_signal_max:  0.48
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L1L2_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.0023306 - 0.0135 * m + 0.158 * m**2"
+
+  - name: abcd_L1L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.48
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L1L2_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.0023306 - 0.0135 * m + 0.158 * m**2"
+
+  # ===== L2L2 ABCD (5 MeV) =====
+
+  - name: abcd_L2L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.46
+      z_signal_max:  0.66
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L2L2_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0020161 - 0.0068 * m + 0.118 * m**2"
+
+  - name: abcd_L2L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.66
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L2L2_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0020161 - 0.0068 * m + 0.118 * m**2"
+
+  # ===== L2L3 ABCD =====
+
+  - name: abcd_L2L3_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.44
+      z_signal_max:  0.74
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L2L3_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0017843 + 0.0066 * m + 0.0634 * m**2"
+
+  - name: abcd_L2L3_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.74
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L2L3_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0017843 + 0.0066 * m + 0.0634 * m**2"
+
+  # ===== L3L3 ABCD =====
+
+  - name: abcd_L3L3_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L3L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.42
+      z_signal_max:  0.82
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L3L3_bin1.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L3L3: "0.0018592 + 0.0153 * m + 0.0815 * m**2"
+
+  - name: abcd_L3L3_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L3L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.050
+      mass_scan_max:  0.250
+      mass_scan_step: 0.005
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.82
+      z_signal_max:  1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.2
+      json_output: "plots/abcd_simps_v15_majd_10pc_5mev/results_L3L3_bin2.json"
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.7
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L3L3: "0.0018592 + 0.0153 * m + 0.0815 * m**2"
+

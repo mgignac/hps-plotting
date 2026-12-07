@@ -1,0 +1,821 @@
+tree: "preselection"
+output_dir: "plots/ap_smear_vs_nosmear_mass/"
+output_format: "pdf"
+
+# Is the reconstructed-mass bias of the unconstrained A' signal caused by the
+# track smearing tool? v16 ap_signal_smeared vs the same reco re-run WITHOUT
+# smearing (pass6dev/v1/ap_signal -- written there by accident, same input
+# files as v16). Shapes normalized, Gaussian core fit within mu +- 1.5 sigma,
+# mu/sigma in MeV. Fit results per region go to separate JSONs so that
+#   python scripts/plot_mass_fit_summary.py plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+#   python scripts/plot_mass_fit_summary.py plots/ap_smear_vs_nosmear_mass/fits_radele.json
+# give mu - m(A') vs mass for smeared vs unsmeared. Unreadable (unfinished)
+# files in the unsmeared 140/150/170 MeV points are skipped by the loader.
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: smear_60
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap60MeV
+    sample_type: signal
+    label: "smeared, 60 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_60
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap60MeV
+    sample_type: signal
+    label: "unsmeared, 60 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_70
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap70MeV
+    sample_type: signal
+    label: "smeared, 70 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_70
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap70MeV
+    sample_type: signal
+    label: "unsmeared, 70 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_80
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap80MeV
+    sample_type: signal
+    label: "smeared, 80 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_80
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap80MeV
+    sample_type: signal
+    label: "unsmeared, 80 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_90
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap90MeV
+    sample_type: signal
+    label: "smeared, 90 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_90
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap90MeV
+    sample_type: signal
+    label: "unsmeared, 90 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_100
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap100MeV
+    sample_type: signal
+    label: "smeared, 100 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_100
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap100MeV
+    sample_type: signal
+    label: "unsmeared, 100 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_110
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap110MeV
+    sample_type: signal
+    label: "smeared, 110 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_110
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap110MeV
+    sample_type: signal
+    label: "unsmeared, 110 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "smeared, 120 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_120
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap120MeV
+    sample_type: signal
+    label: "unsmeared, 120 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_130
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap130MeV
+    sample_type: signal
+    label: "smeared, 130 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_130
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap130MeV
+    sample_type: signal
+    label: "unsmeared, 130 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_140
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap140MeV
+    sample_type: signal
+    label: "smeared, 140 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_140
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap140MeV
+    sample_type: signal
+    label: "unsmeared, 140 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_150
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap150MeV
+    sample_type: signal
+    label: "smeared, 150 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_150
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap150MeV
+    sample_type: signal
+    label: "unsmeared, 150 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_160
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap160MeV
+    sample_type: signal
+    label: "smeared, 160 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_160
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap160MeV
+    sample_type: signal
+    label: "unsmeared, 160 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_170
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap170MeV
+    sample_type: signal
+    label: "smeared, 170 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_170
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap170MeV
+    sample_type: signal
+    label: "unsmeared, 170 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: smear_180
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap180MeV
+    sample_type: signal
+    label: "smeared, 180 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: nosmear_180
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal/ap180MeV
+    sample_type: signal
+    label: "unsmeared, 180 MeV"
+    color: "#ff7f0e"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: inclusive
+    selection: ""
+    label: "Inclusive"
+
+  - name: radele
+    selection: "isRadEle == 1"
+    label: "isRadEle == 1"
+
+histograms:
+  - name: vtx_mass_60
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.030
+    x_max: 0.090
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_70
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.035
+    x_max: 0.105
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_80
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.040
+    x_max: 0.120
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_90
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.045
+    x_max: 0.135
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_100
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.050
+    x_max: 0.150
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_110
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.055
+    x_max: 0.165
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_130
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.065
+    x_max: 0.195
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_140
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.070
+    x_max: 0.210
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_150
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.075
+    x_max: 0.225
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_160
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.080
+    x_max: 0.240
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_170
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.085
+    x_max: 0.255
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_180
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: mass_60
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_60]
+    regions: [inclusive]
+    samples: [smear_60, nosmear_60]
+    data_sample: nosmear_60
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_60, nosmear_60]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_60_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_60]
+    regions: [radele]
+    samples: [smear_60, nosmear_60]
+    data_sample: nosmear_60
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_60, nosmear_60]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_70
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_70]
+    regions: [inclusive]
+    samples: [smear_70, nosmear_70]
+    data_sample: nosmear_70
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_70, nosmear_70]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_70_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_70]
+    regions: [radele]
+    samples: [smear_70, nosmear_70]
+    data_sample: nosmear_70
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_70, nosmear_70]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_80
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_80]
+    regions: [inclusive]
+    samples: [smear_80, nosmear_80]
+    data_sample: nosmear_80
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_80, nosmear_80]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_80_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_80]
+    regions: [radele]
+    samples: [smear_80, nosmear_80]
+    data_sample: nosmear_80
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_80, nosmear_80]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_90
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_90]
+    regions: [inclusive]
+    samples: [smear_90, nosmear_90]
+    data_sample: nosmear_90
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_90, nosmear_90]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_90_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_90]
+    regions: [radele]
+    samples: [smear_90, nosmear_90]
+    data_sample: nosmear_90
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_90, nosmear_90]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_100
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [inclusive]
+    samples: [smear_100, nosmear_100]
+    data_sample: nosmear_100
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_100, nosmear_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_100_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [radele]
+    samples: [smear_100, nosmear_100]
+    data_sample: nosmear_100
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_100, nosmear_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_110
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_110]
+    regions: [inclusive]
+    samples: [smear_110, nosmear_110]
+    data_sample: nosmear_110
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_110, nosmear_110]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_110_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_110]
+    regions: [radele]
+    samples: [smear_110, nosmear_110]
+    data_sample: nosmear_110
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_110, nosmear_110]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [inclusive]
+    samples: [smear_120, nosmear_120]
+    data_sample: nosmear_120
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_120, nosmear_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_120_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [radele]
+    samples: [smear_120, nosmear_120]
+    data_sample: nosmear_120
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_120, nosmear_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_130
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_130]
+    regions: [inclusive]
+    samples: [smear_130, nosmear_130]
+    data_sample: nosmear_130
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_130, nosmear_130]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_130_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_130]
+    regions: [radele]
+    samples: [smear_130, nosmear_130]
+    data_sample: nosmear_130
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_130, nosmear_130]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_140
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [inclusive]
+    samples: [smear_140, nosmear_140]
+    data_sample: nosmear_140
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_140, nosmear_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_140_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [radele]
+    samples: [smear_140, nosmear_140]
+    data_sample: nosmear_140
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_140, nosmear_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_150
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_150]
+    regions: [inclusive]
+    samples: [smear_150, nosmear_150]
+    data_sample: nosmear_150
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_150, nosmear_150]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_150_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_150]
+    regions: [radele]
+    samples: [smear_150, nosmear_150]
+    data_sample: nosmear_150
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_150, nosmear_150]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [inclusive]
+    samples: [smear_160, nosmear_160]
+    data_sample: nosmear_160
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_160, nosmear_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_160_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [radele]
+    samples: [smear_160, nosmear_160]
+    data_sample: nosmear_160
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_160, nosmear_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_170
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_170]
+    regions: [inclusive]
+    samples: [smear_170, nosmear_170]
+    data_sample: nosmear_170
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_170, nosmear_170]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_170_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_170]
+    regions: [radele]
+    samples: [smear_170, nosmear_170]
+    data_sample: nosmear_170
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_170, nosmear_170]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json
+
+  - name: mass_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [inclusive]
+    samples: [smear_180, nosmear_180]
+    data_sample: nosmear_180
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_180, nosmear_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_inclusive.json
+
+  - name: mass_180_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [radele]
+    samples: [smear_180, nosmear_180]
+    data_sample: nosmear_180
+    show_ratio: true
+    ratio_label: "unsmeared / smeared"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [smear_180, nosmear_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_smear_vs_nosmear_mass/fits_radele.json

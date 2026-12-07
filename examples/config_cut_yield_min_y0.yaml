@@ -1,0 +1,80 @@
+tree: "preselection"
+output_dir: "plots/cut_yield_min_y0/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+aliases:
+  vertex_mass:   "vertex./vertex.invM_"
+  vertex_z:      "vertex./vertex.pos_.fZ"
+  ele_z0:        "ele./ele.track_/ele.track_.z0_"
+  pos_z0:        "pos./pos.track_/pos.track_.z0_"
+  true_ap_vtx_z: "true_ap./true_ap.vtx_z_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+    label: "Data (2021, 1%, v11)"
+    color: "black"
+
+  # cτβγ = 8.0 × (3.74/10) × (1e-8/eps2) × (100/120)^2
+  - name: sig_120_1em8
+    directory: /sdf/data/hps/physics2021/preselection/v11/ap_signal_smeared/ap120MeV/
+    sample_type: signal
+    label: "A' 120 MeV, $\\varepsilon^2=10^{-8}$"
+    color: "red"
+    weight: "exp(-true_ap_vtx_z / 2.078)"
+
+  - name: sig_120_1em9
+    directory: /sdf/data/hps/physics2021/preselection/v11/ap_signal_smeared/ap120MeV/
+    sample_type: signal
+    label: "A' 120 MeV, $\\varepsilon^2=10^{-9}$"
+    color: "blue"
+    weight: "exp(-true_ap_vtx_z / 20.78)"
+
+regions:
+  - name: L1L1
+    selection: "isL1L1 & (psum > 3.0) & (vtx_proj_sig_lcio < 2.0) & (max_y0err < 0.07) & (vertex_mass > 0.115) & (vertex_mass < 0.125)"
+    label: "L1L1"
+
+histograms:
+  - name: min_y0
+    variable: "min_y0"
+    bins: 200
+    x_min: 0.0
+    x_max: 0.5
+    x_label: "min($|y_0|$) [mm]"
+    log_y: true
+
+  - name: vtx_z
+    variable: "vertex_z"
+    bins: 200
+    x_min: -10.0
+    x_max: 50.0
+    x_label: "$z_{vtx}$ [mm]"
+    log_y: true
+
+  - name: z0_product_sig
+    variable: "ele_z0 / ele_y0err * pos_z0 / pos_y0err"
+    bins: 200
+    x_min: -30.0
+    x_max: 10.0
+    x_label: "$(z_0^e / \\sigma_{z_0}^e) \\times (z_0^p / \\sigma_{z_0}^p)$"
+    log_y: true
+
+  - name: z0_propagated_sig
+    variable: "ele_z0 * pos_z0 / sqrt((pos_z0 * ele_y0err)**2 + (ele_z0 * pos_y0err)**2)"
+    bins: 200
+    x_min: -10.0
+    x_max: 5.0
+    x_label: "$z_0^e z_0^p / \\sqrt{(z_0^p \\sigma_{z_0}^e)^2 + (z_0^e \\sigma_{z_0}^p)^2}$"
+    log_y: true
+
+plots:
+  - name: cut_yield_displacement
+    plot_type: cut_yield
+    histograms: [min_y0, vtx_z, z0_product_sig, z0_propagated_sig]
+    regions: [L1L1]
+    samples: [data, sig_120_1em8, sig_120_1em9]
+    cut_yield:
+      direction: right

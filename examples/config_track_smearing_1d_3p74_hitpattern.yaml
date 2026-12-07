@@ -1,0 +1,124 @@
+# 1D momentum-resolution comparison across SVT HIT-PATTERN categories, 3.74 GeV (v4).
+#
+# Companion to config_track_smearing_2dmap_3p74_hitpattern.yaml.  The 2D
+# (phi0, tanLambda) maps are stats-starved for the rare single-sensor-missing
+# patterns (a few hundred tracks over 30 cells).  Here we integrate over phi0
+# AND tanLambda and fit the FEE momentum ONCE per hit-pattern category, so even
+# the thin categories give a robust sigma_data / sigma_mc / smearing number.
+# This is the clean read on "does the hit pattern correlate with a resolution
+# decrease", and it resolves axial-vs-stereo: whichever of sensor A/B degrades
+# sigma_p/p more is the axial (bend / momentum-measuring) sensor.
+#
+# Same categories/selections as the 2D-map config.  smearing_type: relative
+# reports sigma/mu.  hit_pattern bit map: bit b -> layer b//2+1, sensor A (even)
+# / B (odd); full = 16383; bit 8 (L5 sensor A) is the known-inefficient sensor.
+
+tree: "tracks"
+output_dir: "plots/track_smearing_1d_3p74_hitpattern/"
+output_format: "pdf"
+beam_energy: 3.74  # GeV
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_chi2:        "track./track.chi2_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v4/3p74/data
+    sample_type: data
+    label: "Data"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    derive_smearing: false
+
+  - name: mc_unsmeared
+    directory: /sdf/data/hps/physics2021/fee_ana/v4/3p74/beam
+    sample_type: background
+    label: "MC (beam)"
+    color: "#3498db"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: full
+    selection: "track_chi2 > 0 and hit_pattern == 16383"
+    label: "Full (14/14)"
+  - name: l7_sA_miss
+    selection: "track_chi2 > 0 and hit_pattern == 12287"
+    label: "L7 sensor A missing"
+  - name: l7_sB_miss
+    selection: "track_chi2 > 0 and hit_pattern == 8191"
+    label: "L7 sensor B missing"
+  - name: l5_sA_miss
+    selection: "track_chi2 > 0 and hit_pattern == 16127"
+    label: "L5 sensor A missing"
+  - name: l5_sB_miss
+    selection: "track_chi2 > 0 and hit_pattern == 15871"
+    label: "L5 sensor B missing"
+  - name: req_l1l2
+    selection: "track_chi2 > 0 and bit(hit_pattern,0)==1 and bit(hit_pattern,1)==1 and bit(hit_pattern,2)==1 and bit(hit_pattern,3)==1"
+    label: "Require L1 & L2"
+
+histograms:
+  # 1D: fit the FEE momentum, integrated over phi0 and tanLambda.
+  - name: p_1d
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    x_label: "$p$ [GeV]"
+    bins: 120
+    x_min: 2.0
+    x_max: 6.0
+
+plots:
+  - name: smearing_p_1d_full
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [full]
+    samples: [data, mc_unsmeared]
+    smearing: &smear1d
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: relative
+      fit_range: [2.2, 5.2]
+      sigma_range: 1.5
+      scale_panel: false
+      json_output: "plots/track_smearing_1d_3p74_hitpattern/smearing_p_1d.json"
+
+  - name: smearing_p_1d_l7_sA
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [l7_sA_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear1d
+
+  - name: smearing_p_1d_l7_sB
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [l7_sB_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear1d
+
+  - name: smearing_p_1d_l5_sA
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [l5_sA_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear1d
+
+  - name: smearing_p_1d_l5_sB
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [l5_sB_miss]
+    samples: [data, mc_unsmeared]
+    smearing: *smear1d
+
+  - name: smearing_p_1d_req_l1l2
+    plot_type: smearing
+    histograms: [p_1d]
+    regions: [req_l1l2]
+    samples: [data, mc_unsmeared]
+    smearing: *smear1d

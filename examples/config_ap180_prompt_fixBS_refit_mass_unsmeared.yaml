@@ -1,0 +1,102 @@
+tree: "preselection"
+output_dir: "plots/ap180_prompt_fixBS_refit_mass_unsmeared/"
+output_format: "pdf"
+
+# Like-for-like (unsmeared) version of config_ap180_prompt_fixBS_refit_mass.yaml.
+#   v16 benchmark: v16/ap_signal_prompt_smeared -- despite the name, NO track is
+#     smeared: its tracks carry no truth link, and the preselection smearing
+#     requires a truth match (requireTruthMatch = 1), so every track is skipped
+#     (ele/pos_p_smear_ratio == 1 for 100% of candidates).
+#   new: fixed beam position + TC refit, preselection run WITHOUT smearing
+#     (pass6dev/v1/ap_signal_prompt_new_unsmeared).
+# Shapes normalized, Gaussian core fits (mu, sigma in MeV). psum > 2.8 GeV built in.
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: v16_180
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap180MeV
+    sample_type: signal
+    label: "v16 prompt (DB beam pos.)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: fix_180
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_unsmeared/ap180MeV
+    sample_type: signal
+    label: "fixed beam pos. + TC refit, unsmeared"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  # Same new sample, truth-matched radiative electron only. Not available for
+  # v16 prompt: its isRadEle is 0 for every candidate (broken truth matching).
+  - name: fix_180_radele
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_new_unsmeared/ap180MeV
+    sample_type: signal
+    label: "fixed beam pos. + TC refit, unsmeared, isRadEle"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+    selection: "isRadEle == 1"
+
+regions:
+  - name: all
+    selection: ""
+    label: "All candidates"
+
+histograms:
+  - name: vtx_mass_180
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_180_zoom
+    variable: vtx_invM
+    bins: 120
+    x_min: 0.160
+    x_max: 0.200
+    x_label: "$m_{vtx}$ [GeV]"
+
+  # Log-y copies to show the tails
+  - name: vtx_mass_180_log
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+    log_y: true
+
+  - name: vtx_mass_180_zoom_log
+    variable: vtx_invM
+    bins: 120
+    x_min: 0.160
+    x_max: 0.200
+    x_label: "$m_{vtx}$ [GeV]"
+    log_y: true
+
+plots:
+  - name: mass_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180, vtx_mass_180_zoom, vtx_mass_180_log, vtx_mass_180_zoom_log]
+    regions: [all]
+    # v16 is the ratio reference: the panel shows v16 / fix and v16 / fix(isRadEle)
+    samples: [v16_180, fix_180, fix_180_radele]
+    data_sample: v16_180
+    show_ratio: true
+    ratio_label: "v16 / fix"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [v16_180, fix_180, fix_180_radele]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap180_prompt_fixBS_refit_mass_unsmeared/mass_fits.json
+

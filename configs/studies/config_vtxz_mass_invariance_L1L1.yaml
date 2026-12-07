@@ -1,0 +1,76 @@
+tree: "preselection"
+output_dir: "plots/studies/vtxz_mass_invariance_L1L1/"
+output_format: "pdf"
+
+# =====================================================================
+# ABCD closure diagnostic: is the vertex-z shape invariant across mass?
+#
+# The ABCD background estimate assumes the discriminating-variable shape
+# factorizes from mass, i.e. the mass-sideband predicts the signal-window
+# shape. Here we test that directly for vertex_z (pos.fZ) in the L1L1
+# category, at a central mass of 100 MeV.
+#
+# Base L1L1 selection (production cut order):
+#   isL1L1 -> psum in [1.5,3.0] -> vtx_proj_sig < 2.5 -> vertex_z > -1.1
+#
+# Mass slices (central window + two flanking sidebands, ~4 MeV wide,
+# ~2 MeV gaps):
+#   low  sideband : m in [0.086, 0.094]
+#   signal window : m in [0.096, 0.104]   (100 MeV)
+#   high sideband : m in [0.106, 0.114]
+#
+# If z factorizes from mass, the three normalized vertex_z shapes overlap.
+# =====================================================================
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_1pc/
+    sample_type: data
+    label: "Data (2021, 1%, v11)"
+    color: "black"
+
+regions:
+  - name: sig
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > -1.1) & (vertex_mass > 0.096) & (vertex_mass < 0.104)"
+    label: "Signal window (96-104 MeV)"
+  - name: sb_lo
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > -1.1) & (vertex_mass > 0.086) & (vertex_mass < 0.094)"
+    label: "Low sideband (86-94 MeV)"
+  - name: sb_hi
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > -1.1) & (vertex_mass > 0.106) & (vertex_mass < 0.114)"
+    label: "High sideband (106-114 MeV)"
+  - name: sb_both
+    selection: "isL1L1 & (psum>1.5) & (psum < 3.0) & (vtx_proj_sig < 2.5) & (vertex_z > -1.1) & (((vertex_mass > 0.086) & (vertex_mass < 0.094)) | ((vertex_mass > 0.106) & (vertex_mass < 0.114)))"
+    label: "Sidebands (combined)"
+
+histograms:
+  - name: vtx_z
+    variable: vertex_z
+    bins: 60
+    x_min: -1.1
+    x_max: 15.0
+    x_label: "$z_{vtx}$ [mm]"
+
+plots:
+  # Visual invariance: three normalized shapes overlaid.
+  - name: vtxz_invariance_3region
+    plot_type: region_overlay
+    histograms: [vtx_z]
+    regions: [sig, sb_lo, sb_hi]
+    samples: [data]
+    data_sample: data
+    normalize: true
+
+  # Quantitative closure: signal window vs merged sideband, with ratio panel.
+  - name: vtxz_invariance_ratio
+    plot_type: region_overlay
+    histograms: [vtx_z]
+    regions: [sig, sb_both]
+    samples: [data]
+    data_sample: data
+    normalize: true
+    show_ratio: true

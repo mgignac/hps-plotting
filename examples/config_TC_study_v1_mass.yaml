@@ -1,0 +1,778 @@
+tree: "preselection"
+output_dir: "plots/TC_study_v1/"
+output_format: "pdf"
+
+# TC_study/v1: A' reco-mass shape and bias vs mass.
+#   prompt_<M>:    prompt TC vertices, v16 inputs (no TC fix) vs fixed beam pos + TC refit
+#   displaced_<M>: displaced A', v9 vs v10 field maps
+# All samples smeared (prompt ones with --smear-without-truth-match).
+# psum > 2.8 GeV everywhere (built into the prompt samples, applied to displaced).
+# Gaussian core fit (mu +- 1.5 sigma); all fits in mass_fits.json.
+# 40 MeV omitted: the prompt 40 MeV sample has no peak at 40 MeV (core fit fails).
+# Unpaired masses are plotted single-curve so every sample enters the bias summary.
+#
+# Summary: python scripts/plot_mass_fit_summary.py plots/TC_study_v1/mass_fits.json --sigma
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: old_40
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap40MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_60
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap60MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_80
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap80MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_100
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap100MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_120
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap120MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_140
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap140MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_160
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap160MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_180
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap180MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_200
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap200MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_220
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap220MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_240
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap240MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: old_260
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_old_smeared/ap260MeV
+    sample_type: signal
+    label: "prompt, no TC fix (v16)"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: new_100
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_new_smeared/ap100MeV
+    sample_type: signal
+    label: "prompt, fixed beam pos + TC refit"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: new_140
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_new_smeared/ap140MeV
+    sample_type: signal
+    label: "prompt, fixed beam pos + TC refit"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: new_180
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_new_smeared/ap180MeV
+    sample_type: signal
+    label: "prompt, fixed beam pos + TC refit"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: new_220
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_new_smeared/ap220MeV
+    sample_type: signal
+    label: "prompt, fixed beam pos + TC refit"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: new_260
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_prompt_new_smeared/ap260MeV
+    sample_type: signal
+    label: "prompt, fixed beam pos + TC refit"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_60
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap60MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_70
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap70MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_80
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap80MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_90
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap90MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_100
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap100MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_110
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap110MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_120
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap120MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_130
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap130MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_140
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap140MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_150
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap150MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_160
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap160MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_170
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap170MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis9_180
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_signal_displaced_smeared/ap180MeV
+    sample_type: signal
+    label: "displaced, v9 field maps"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis10_120
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_displaced_v6_smeared/ap120MeV
+    sample_type: signal
+    label: "displaced, v10 field maps"
+    color: "#9467bd"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: dis10_160
+    directory: /sdf/data/hps/physics2021/preselection/TC_study/v1/ap_displaced_v6_smeared/ap160MeV
+    sample_type: signal
+    label: "displaced, v10 field maps"
+    color: "#9467bd"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: psum2p8
+    selection: "psum_scalar > 2.8"
+    label: "$p_{e^-} + p_{e^+} > 2.8$ GeV"
+
+histograms:
+  - name: vtx_mass_40
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.020
+    x_max: 0.060
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_60
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.030
+    x_max: 0.090
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_70
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.035
+    x_max: 0.105
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_80
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.040
+    x_max: 0.120
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_90
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.045
+    x_max: 0.135
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_100
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.050
+    x_max: 0.150
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_110
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.055
+    x_max: 0.165
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_130
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.065
+    x_max: 0.195
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_140
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.070
+    x_max: 0.210
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_150
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.075
+    x_max: 0.225
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_160
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.080
+    x_max: 0.240
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_170
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.085
+    x_max: 0.255
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_180
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.090
+    x_max: 0.270
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_200
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.100
+    x_max: 0.300
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_220
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.110
+    x_max: 0.330
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_240
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.120
+    x_max: 0.360
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_260
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.130
+    x_max: 0.390
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: prompt_60
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_60]
+    regions: [psum2p8]
+    samples: [old_60]
+    fit:
+      function: gaussian
+      sample: [old_60]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_80
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_80]
+    regions: [psum2p8]
+    samples: [old_80]
+    fit:
+      function: gaussian
+      sample: [old_80]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_100
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [psum2p8]
+    samples: [old_100, new_100]
+    data_sample: new_100
+    show_ratio: true
+    ratio_label: "new / old"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [old_100, new_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8]
+    samples: [old_120]
+    fit:
+      function: gaussian
+      sample: [old_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_140
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [psum2p8]
+    samples: [old_140, new_140]
+    data_sample: new_140
+    show_ratio: true
+    ratio_label: "new / old"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [old_140, new_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [psum2p8]
+    samples: [old_160]
+    fit:
+      function: gaussian
+      sample: [old_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [psum2p8]
+    samples: [old_180, new_180]
+    data_sample: new_180
+    show_ratio: true
+    ratio_label: "new / old"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [old_180, new_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_200
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_200]
+    regions: [psum2p8]
+    samples: [old_200]
+    fit:
+      function: gaussian
+      sample: [old_200]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_220
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_220]
+    regions: [psum2p8]
+    samples: [old_220, new_220]
+    data_sample: new_220
+    show_ratio: true
+    ratio_label: "new / old"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [old_220, new_220]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_240
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_240]
+    regions: [psum2p8]
+    samples: [old_240]
+    fit:
+      function: gaussian
+      sample: [old_240]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: prompt_260
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_260]
+    regions: [psum2p8]
+    samples: [old_260, new_260]
+    data_sample: new_260
+    show_ratio: true
+    ratio_label: "new / old"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [old_260, new_260]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_60
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_60]
+    regions: [psum2p8]
+    samples: [dis9_60]
+    fit:
+      function: gaussian
+      sample: [dis9_60]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_70
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_70]
+    regions: [psum2p8]
+    samples: [dis9_70]
+    fit:
+      function: gaussian
+      sample: [dis9_70]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_80
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_80]
+    regions: [psum2p8]
+    samples: [dis9_80]
+    fit:
+      function: gaussian
+      sample: [dis9_80]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_90
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_90]
+    regions: [psum2p8]
+    samples: [dis9_90]
+    fit:
+      function: gaussian
+      sample: [dis9_90]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_100
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_100]
+    regions: [psum2p8]
+    samples: [dis9_100]
+    fit:
+      function: gaussian
+      sample: [dis9_100]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_110
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_110]
+    regions: [psum2p8]
+    samples: [dis9_110]
+    fit:
+      function: gaussian
+      sample: [dis9_110]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8]
+    samples: [dis9_120, dis10_120]
+    data_sample: dis10_120
+    show_ratio: true
+    ratio_label: "v10 / v9"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [dis9_120, dis10_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_130
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_130]
+    regions: [psum2p8]
+    samples: [dis9_130]
+    fit:
+      function: gaussian
+      sample: [dis9_130]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_140
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_140]
+    regions: [psum2p8]
+    samples: [dis9_140]
+    fit:
+      function: gaussian
+      sample: [dis9_140]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_150
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_150]
+    regions: [psum2p8]
+    samples: [dis9_150]
+    fit:
+      function: gaussian
+      sample: [dis9_150]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [psum2p8]
+    samples: [dis9_160, dis10_160]
+    data_sample: dis10_160
+    show_ratio: true
+    ratio_label: "v10 / v9"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [dis9_160, dis10_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_170
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_170]
+    regions: [psum2p8]
+    samples: [dis9_170]
+    fit:
+      function: gaussian
+      sample: [dis9_170]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json
+
+  - name: displaced_180
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_180]
+    regions: [psum2p8]
+    samples: [dis9_180]
+    fit:
+      function: gaussian
+      sample: [dis9_180]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/TC_study_v1/mass_fits.json

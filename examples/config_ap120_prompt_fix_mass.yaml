@@ -1,0 +1,129 @@
+tree: "preselection"
+output_dir: "plots/ap120_prompt_fix_mass/"
+output_format: "pdf"
+
+# Does the fixed prompt A' production remove the reconstructed-mass bias?
+# 120 MeV point: v16 ap_signal_prompt_smeared and ap_signal_prompt_dis_smeared
+# (the pair compared in config_v16_prompt_vs_prompt_dis_mass.yaml) vs the new
+# pass6dev/v1 ap_signal_prompt_fix_smeared. Shapes normalized to unit area, each
+# core fit with a Gaussian iterated within mu +- 1.5 sigma (mu, sigma in MeV,
+# also written to mass_fits.json). Unweighted.
+#
+# Both regions apply psum > 2.8 GeV (built into ap_signal_prompt_smeared) so the
+# samples are on equal footing; the second additionally requires isRadEle == 1
+# (v16 prompt excluded there -- its isRadEle is always 0).
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: prompt_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_smeared/ap120MeV
+    sample_type: signal
+    label: "v16 prompt"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_dis_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_prompt_dis_smeared/ap120MeV
+    sample_type: signal
+    label: "v16 prompt_dis"
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: prompt_fix_120
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_signal_prompt_fix_smeared
+    sample_type: signal
+    label: "pass6dev prompt_fix"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: psum2p8
+    selection: "psum_scalar > 2.8"
+    label: "$p_{sum} > 2.8$ GeV"
+
+  - name: psum2p8_radele
+    selection: "psum_scalar > 2.8 && isRadEle == 1"
+    label: "$p_{sum} > 2.8$ GeV, isRadEle"
+
+  # Short-labelled regions for the prompt_fix zoom (psum > 2.8 is built into it)
+  - name: all
+    selection: ""
+    label: "All"
+
+  - name: radele
+    selection: "isRadEle == 1"
+    label: "isRadEle == 1"
+
+histograms:
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_120_zoom
+    variable: vtx_invM
+    bins: 120
+    x_min: 0.105
+    x_max: 0.135
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: mass_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8]
+    samples: [prompt_120, prompt_dis_120, prompt_fix_120]
+    data_sample: prompt_fix_120
+    show_ratio: true
+    ratio_label: "fix / other"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_120, prompt_dis_120, prompt_fix_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap120_prompt_fix_mass/mass_fits.json
+
+  # v16 prompt is left out: its isRadEle is 0 for every candidate (broken truth
+  # matching in that production, cf. true_vertex_invM == 0), so it is empty here.
+  - name: mass_120_radele
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [psum2p8_radele]
+    samples: [prompt_dis_120, prompt_fix_120]
+    data_sample: prompt_fix_120
+    show_ratio: true
+    ratio_label: "fix / prompt_dis"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [prompt_dis_120, prompt_fix_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap120_prompt_fix_mass/mass_fits.json
+
+  # prompt_fix only, zoomed on 120 MeV: absolute counts for all candidates vs
+  # isRadEle == 1; the ratio panel is the fraction kept per bin.
+  - name: fix_mass_zoom_radele
+    plot_type: region_overlay
+    normalize: false
+    histograms: [vtx_mass_120_zoom]
+    regions: [all, radele]
+    samples: [prompt_fix_120]
+    data_sample: prompt_fix_120
+    show_ratio: true
+    ratio_y_min: 0.3
+    ratio_y_max: 1.0

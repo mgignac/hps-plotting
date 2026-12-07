@@ -1,0 +1,314 @@
+tree: "tracks"
+output_dir: "plots/track_smearing_v10dev_beamfix/"
+output_format: "pdf"
+beam_energy: 3.74  # GeV
+
+# Track smearing derivation for v10-dev reconstruction with the beam-position fix (3.74 GeV FEEs).
+# Based on config_track_smearing_v5uncorr.yaml (raw track collection, no scale correction).
+#   data          /sdf/data/hps/physics2021/fee_ana/v5/3p74/data_v10dev  (v10-dev FEE skim, run 14185)
+#   mc_beamfix    /sdf/data/hps/physics2021/fee_ana/v5/3p74/beam_fix     (beam MC, fixed beam position)  -> smearing derived here
+#   mc_beam       /sdf/data/hps/physics2021/fee_ana/v5/3p74/beam         (beam MC, DB beam position)      -> resolution comparison
+# Each quantity is derived twice: *_beamfix plots use mc_beamfix as the reference MC (tool JSON in
+# plots/track_smearing_v10dev_beamfix/tool_smearing.json); *_beam plots use mc_beam (plots/track_smearing_v10dev_beamfix/beam/...). The other MC is overlaid as an
+# extra sample. Comparing sigma_mc / smearing between the two JSON sets gives the resolution change.
+
+aliases:
+  track_phi0:        "track./track.phi0_"
+  track_omega:       "track./track.omega_"
+  track_tan_lambda:  "track./track.tan_lambda_"
+  track_z0:          "track./track.z0_"
+  track_px:          "track./track.px_"
+  track_py:          "track./track.py_"
+  track_pz:          "track./track.pz_"
+  track_d0:          "track./track.d0_"
+  track_chi2:        "track./track.chi2_"
+  track_ndf:         "track./track.ndf_"
+  track_n_hits:      "track./track.n_hits_"
+  track_volume:      "track./track.track_volume_"  # 0 = top, 1 = bottom
+  track_charge:      "track./track.charge_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/fee_ana/v5/3p74/data_v10dev
+    sample_type: data
+    label: "Data (v10-dev)"
+    color: "black"
+    weight: "1.0"
+    scale: 1.0
+    derive_smearing: false
+
+  - name: mc_beamfix
+    directory: /sdf/data/hps/physics2021/fee_ana/v5/3p74/beam_fix
+    sample_type: background
+    label: "MC beam, fixed beam pos."
+    color: "#d62728"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: mc_beam
+    directory: /sdf/data/hps/physics2021/fee_ana/v5/3p74/beam
+    sample_type: background
+    label: "MC beam, DB beam pos."
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: all
+    selection: "track_chi2 > 0"
+    label: "All tracks"
+
+  - name: top
+    selection: "track_volume == 0"
+    label: "Top"
+
+  - name: bot
+    selection: "track_volume == 1"
+    label: "Bottom"
+
+histograms:
+  # --- 1D: fit directly to extract smearing factor ---
+
+  - name: p_inclusive
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    bins: 50
+    x_min: 2.0
+    x_max: 6.0
+    x_label: "$p$ [GeV]"
+
+  - name: omega_inclusive
+    variable: track_omega
+    bins: 50
+    x_min: 0.00004
+    x_max: 0.00014
+    x_label: "$\\omega$ [mm$^{-1}$]"
+
+  # --- 2D: slice in X (tanLambda or phi), fit Y (p or omega) per bin ---
+
+  - name: p_vs_tanlambda
+    variable: track_tan_lambda        # X axis: slicing variable
+    bins: 12
+    x_min: -0.06
+    x_max: 0.06
+    x_label: "tan$\\lambda$"
+    y_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    y_bins: 50
+    y_min: 2.0
+    y_max: 6.0
+    y_label_2d: "$p$ [GeV]"
+    tool_variable_name: tanLambda     # variable name for TrackSmearingTool binned lookup
+
+  - name: p_vs_phi
+    variable: track_phi0              # X axis
+    bins: 15
+    x_min: -0.1
+    x_max: 0.2
+    x_label: "$\\phi_0$"
+    y_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    y_bins: 50
+    y_min: 2.0
+    y_max: 6.0
+    y_label_2d: "$p$ [GeV]"
+    tool_variable_name: phi0     # variable name for TrackSmearingTool binned lookup
+
+  - name: omega_vs_tanlambda
+    variable: track_tan_lambda
+    bins: 12
+    x_min: -0.06
+    x_max: 0.06
+    x_label: "tan$\\lambda$"
+    y_variable: track_omega
+    y_bins: 50
+    y_min: 0.00004
+    y_max: 0.00014
+    y_label_2d: "$\\omega$ [mm$^{-1}$]"
+    tool_variable_name: tanLambda     # variable name for TrackSmearingTool binned lookup
+
+  - name: omega_vs_phi
+    variable: track_phi0
+    bins: 15
+    x_min: -0.1
+    x_max: 0.2
+    x_label: "$\\phi_0$"
+    y_variable: track_omega
+    y_bins: 50
+    y_min: 0.00004
+    y_max: 0.00014
+    y_label_2d: "$\\omega$ [mm$^{-1}$]"
+    tool_variable_name: phi0     # variable name for TrackSmearingTool binned lookup
+
+  - name: p_vs_nhits
+    variable: track_n_hits
+    bins: 7
+    x_min: 7.5
+    x_max: 14.5
+    x_label: "N hits"
+    y_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    y_bins: 50
+    y_min: 2.0
+    y_max: 6.0
+    y_label_2d: "$p$ [GeV]"
+    tool_variable_name: nHits     # variable name for TrackSmearingTool binned lookup
+
+  - name: omega_vs_nhits
+    variable: track_n_hits
+    bins: 7
+    x_min: 7.5
+    x_max: 14.5
+    x_label: "N hits"
+    y_variable: track_omega
+    y_bins: 50
+    y_min: 0.00004
+    y_max: 0.00014
+    y_label_2d: "$\\omega$ [mm$^{-1}$]"
+    tool_variable_name: nHits     # variable name for TrackSmearingTool binned lookup
+
+  # --- z0 smearing ---
+
+  - name: z0_inclusive
+    variable: track_z0
+    bins: 50
+    x_min: -0.3
+    x_max: 0.3
+    x_label: "$z_0$ [mm]"
+
+  - name: z0_vs_tanlambda
+    variable: track_tan_lambda
+    bins: 12
+    x_min: -0.06
+    x_max: 0.06
+    x_label: "tan$\\lambda$"
+    y_variable: track_z0
+    y_bins: 50
+    y_min: -0.3
+    y_max: 0.3
+    y_label_2d: "$z_0$ [mm]"
+    tool_variable_name: tanLambda
+
+  - name: z0_vs_phi
+    variable: track_phi0
+    bins: 15
+    x_min: -0.1
+    x_max: 0.2
+    x_label: "$\\phi_0$"
+    y_variable: track_z0
+    y_bins: 50
+    y_min: -0.3
+    y_max: 0.3
+    y_label_2d: "$z_0$ [mm]"
+    tool_variable_name: phi0
+
+plots:
+  - name: smearing_p_relative_beamfix
+    plot_type: smearing
+    histograms: [p_inclusive, p_vs_tanlambda, p_vs_phi, p_vs_nhits]
+    regions: [all, top, bot]
+    samples: [data, mc_beamfix, mc_beam]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beamfix
+      extra_samples: [mc_beam]
+      smearing_type: relative
+      fit_range: [2.2, 5.2]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/smearing_p.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/tool_smearing.json"
+      tool_section: pSmearing
+      scale_panel: false
+
+  - name: smearing_omega_absolute_beamfix
+    plot_type: smearing
+    histograms: [omega_inclusive, omega_vs_tanlambda, omega_vs_phi, omega_vs_nhits]
+    regions: [all, top, bot]
+    samples: [data, mc_beamfix, mc_beam]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beamfix
+      extra_samples: [mc_beam]
+      smearing_type: absolute
+      fit_range: [-0.0001, 0.0001]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/smearing_omega.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/tool_smearing.json"
+      tool_section: omegaSmearing
+      scale_panel: false
+
+  - name: smearing_z0_absolute_beamfix
+    plot_type: smearing
+    histograms: [z0_inclusive, z0_vs_tanlambda, z0_vs_phi]
+    regions: [all, top, bot]
+    samples: [data, mc_beamfix, mc_beam]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beamfix
+      extra_samples: [mc_beam]
+      smearing_type: absolute
+      fit_range: [-0.3, 0.3]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/smearing_z0.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/tool_smearing.json"
+      tool_section: z0Smearing
+      scale_panel: false
+
+  - name: smearing_p_relative_beam
+    plot_type: smearing
+    histograms: [p_inclusive, p_vs_tanlambda, p_vs_phi, p_vs_nhits]
+    regions: [all, top, bot]
+    samples: [data, mc_beam, mc_beamfix]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beam
+      extra_samples: [mc_beamfix]
+      smearing_type: relative
+      fit_range: [2.2, 5.2]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/beam/smearing_p.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/beam/tool_smearing.json"
+      tool_section: pSmearing
+      scale_panel: false
+
+  - name: smearing_omega_absolute_beam
+    plot_type: smearing
+    histograms: [omega_inclusive, omega_vs_tanlambda, omega_vs_phi, omega_vs_nhits]
+    regions: [all, top, bot]
+    samples: [data, mc_beam, mc_beamfix]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beam
+      extra_samples: [mc_beamfix]
+      smearing_type: absolute
+      fit_range: [-0.0001, 0.0001]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/beam/smearing_omega.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/beam/tool_smearing.json"
+      tool_section: omegaSmearing
+      scale_panel: false
+
+  - name: smearing_z0_absolute_beam
+    plot_type: smearing
+    histograms: [z0_inclusive, z0_vs_tanlambda, z0_vs_phi]
+    regions: [all, top, bot]
+    samples: [data, mc_beam, mc_beamfix]
+    smearing:
+      data_sample: data
+      mc_sample: mc_beam
+      extra_samples: [mc_beamfix]
+      smearing_type: absolute
+      fit_range: [-0.3, 0.3]
+      sigma_range: 1.5
+      json_output: "plots/track_smearing_v10dev_beamfix/beam/smearing_z0.json"
+      top_region: top
+      bot_region: bot
+      tool_json_output: "plots/track_smearing_v10dev_beamfix/beam/tool_smearing.json"
+      tool_section: z0Smearing
+      scale_panel: false

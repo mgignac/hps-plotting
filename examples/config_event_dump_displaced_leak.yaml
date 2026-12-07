@@ -1,0 +1,43 @@
+# Event dump of survivors leaking past Sarah's displaced-background cut chain.
+#
+# Cut chain (per mass point, directions as specified):
+#   vtx_proj_sig_lcio < 2.0
+#   y0_y0err_product  < -4   (= ele_y0*pos_y0 / sqrt((ele_y0*sig_pos_y0)^2 + (pos_y0*sig_ele_y0)^2))
+#   psum              > 2.95
+#   recoil_theta      > cut(m)   [mrad]   130->300, 150->300, 180->275
+#   pratio            < 2.0      (= ele.pz_ / pos.pz_)
+#
+# Restricted to the three mass windows where a few annoying events sit far from
+# the rest: 130, 150, 180 MeV. Window = +/- 1.7 * mass_resolution(m), matching
+# config_sarah_comparison.yaml (mass_res[MeV] = 2.5169 - 0.0133 m + 1.37e-4 m^2).
+tree: "preselection"
+output: "event_dump/displaced_leak.json"
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+  ele_y0:      "ele./ele.track_/ele.track_.z0_"
+  pos_y0:      "pos./pos.track_/pos.track_.z0_"
+  ele_pz:      "ele./ele.pz_"
+  pos_pz:      "pos./pos.pz_"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v12/data_1pc/
+    sample_type: data
+
+# Shared cut fragments (inlined per region):
+#   y0prod  = (ele_y0 * pos_y0 / sqrt((ele_y0 * pos_y0err)**2 + (pos_y0 * ele_y0err)**2)) < -4.0
+#   pratio  = (ele_pz / pos_pz) < 2.0
+regions:
+  - name: leak_130
+    label: "130 MeV, full displaced cut chain"
+    selection: "isL1L1 & (vtx_proj_sig_lcio < 2.0) & ((ele_y0 * pos_y0 / sqrt((ele_y0 * pos_y0err)**2 + (pos_y0 * ele_y0err)**2)) < -4.0) & (psum > 2.95) & (recoil_theta > 300.0) & ((ele_pz / pos_pz) < 2.0) & (vertex_mass > 0.1247) & (vertex_mass < 0.1353)"
+
+  - name: leak_150
+    label: "150 MeV, full displaced cut chain"
+    selection: "isL1L1 & (vtx_proj_sig_lcio < 2.0) & ((ele_y0 * pos_y0 / sqrt((ele_y0 * pos_y0err)**2 + (pos_y0 * ele_y0err)**2)) < -4.0) & (psum > 2.95) & (recoil_theta > 300.0) & ((ele_pz / pos_pz) < 2.0) & (vertex_mass > 0.1439) & (vertex_mass < 0.1561)"
+
+  - name: leak_180
+    label: "180 MeV, full displaced cut chain"
+    selection: "isL1L1 & (vtx_proj_sig_lcio < 2.0) & ((ele_y0 * pos_y0 / sqrt((ele_y0 * pos_y0err)**2 + (pos_y0 * ele_y0err)**2)) < -4.0) & (psum > 2.95) & (recoil_theta > 275.0) & ((ele_pz / pos_pz) < 2.0) & (vertex_mass > 0.1722) & (vertex_mass < 0.1878)"

@@ -1,0 +1,109 @@
+tree: "preselection"
+output_dir: "plots/ap_unconstrained_fix_mass/"
+output_format: "pdf"
+
+# Did the fixed production change the reconstructed-mass bias for the
+# UNCONSTRAINED A' signal? New pass6dev/v1 ap_v6_smeared vs v16
+# ap_signal_smeared at 120 and 160 MeV. Shapes normalized to unit area, core fit
+# with a Gaussian iterated within mu +- 1.5 sigma (mu, sigma in MeV, written to
+# mass_fits.json). Unweighted, no psum cut (neither sample has one built in).
+# Companion to config_ap120_prompt_fix_mass.yaml (prompt samples).
+
+aliases:
+  vtx_invM: "vertex./vertex.invM_"
+
+samples:
+  - name: v16_120
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap120MeV
+    sample_type: signal
+    label: "v16 ap_signal, 120 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: fix_120
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v6_smeared/ap120MeV
+    sample_type: signal
+    label: "pass6dev ap_v6, 120 MeV"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: v16_160
+    directory: /sdf/data/hps/physics2021/preselection/v16/ap_signal_smeared/ap160MeV
+    sample_type: signal
+    label: "v16 ap_signal, 160 MeV"
+    color: "#1f77b4"
+    weight: "1.0"
+    scale: 1.0
+
+  - name: fix_160
+    directory: /sdf/data/hps/physics2021/preselection/pass6dev/v1/ap_v6_smeared/ap160MeV
+    sample_type: signal
+    label: "pass6dev ap_v6, 160 MeV"
+    color: "#2ca02c"
+    weight: "1.0"
+    scale: 1.0
+
+regions:
+  - name: inclusive
+    selection: ""
+    label: "Inclusive"
+
+  - name: radele
+    selection: "isRadEle == 1"
+    label: "isRadEle == 1"
+
+histograms:
+  - name: vtx_mass_120
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.060
+    x_max: 0.180
+    x_label: "$m_{vtx}$ [GeV]"
+
+  - name: vtx_mass_160
+    variable: vtx_invM
+    bins: 200
+    x_min: 0.080
+    x_max: 0.240
+    x_label: "$m_{vtx}$ [GeV]"
+
+plots:
+  - name: mass_120
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_120]
+    regions: [inclusive, radele]
+    samples: [v16_120, fix_120]
+    data_sample: fix_120
+    show_ratio: true
+    ratio_label: "fix / v16"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [v16_120, fix_120]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_unconstrained_fix_mass/mass_fits.json
+
+  - name: mass_160
+    plot_type: overlay
+    normalize: true
+    histograms: [vtx_mass_160]
+    regions: [inclusive, radele]
+    samples: [v16_160, fix_160]
+    data_sample: fix_160
+    show_ratio: true
+    ratio_label: "fix / v16"
+    ratio_y_min: 0.0
+    ratio_y_max: 3.0
+    fit:
+      function: gaussian
+      sample: [v16_160, fix_160]
+      core_sigma: 1.5
+      param_scale: 1000.0
+      param_units: MeV
+      json_output: plots/ap_unconstrained_fix_mass/mass_fits.json

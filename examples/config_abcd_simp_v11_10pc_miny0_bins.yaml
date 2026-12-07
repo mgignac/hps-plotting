@@ -1,0 +1,903 @@
+tree: "preselection"
+output_dir: "plots/abcd_simps_v11_10pc_miny0_bins/"
+output_format: "pdf"
+lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
+
+aliases:
+  vertex_mass: "vertex./vertex.invM_"
+  vertex_z:    "vertex./vertex.pos_.fZ"
+
+samples:
+  - name: data
+    directory: /sdf/data/hps/physics2021/preselection/v11/data_10pc/
+    sample_type: data
+    label: "Data (2021, 10%, v11)"
+    color: "black"
+
+regions:
+  - name: L1L1
+    selection: "isL1L1 & (psum>1.0) & (psum < 3.0) & (vtx_proj_sig < 2.8)"
+    label: "L1L1"
+  - name: L1L2
+    selection: "isL1L2 & (psum>1.0) & (psum < 3.0) & (vtx_proj_sig < 2.8)"
+    label: "L1L2"
+  - name: L2L2
+    selection: "isL2L2 & (psum>1.0) & (psum < 3.0) & (vtx_proj_sig < 2.8)"
+    label: "L2L2"
+  - name: L2L3
+    selection: "isL2L3 & (psum>1.0) & (psum < 3.0) & (vtx_proj_sig < 2.8)"
+    label: "L2L3"
+
+plots:
+
+  # ===== 80 MeV =====
+
+  - name: abcd_80mev_L1L1_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  0.32
+      z_control_min: 0.0
+      z_control_max: 0.24
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L1L1_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L1L1_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.32
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.32
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L1L1_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L1L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.30
+      z_signal_max:  0.40
+      z_control_min: 0.0
+      z_control_max: 0.30
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L1L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L1L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.40
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.40
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L1L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L2L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.18
+      z_signal_max:  0.28
+      z_control_min: 0.0
+      z_control_max: 0.18
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L2L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L2L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.28
+      z_signal_max:  0.48
+      z_control_min: 0.0
+      z_control_max: 0.28
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L2L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L2L2_bin3
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.48
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.48
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L2L2_bin3.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  # ===== 120 MeV =====
+
+  - name: abcd_120mev_L1L1_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  0.32
+      z_control_min: 0.0
+      z_control_max: 0.24
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L1L1_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L1L1_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.32
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.32
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L1L1_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L1L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.30
+      z_signal_max:  0.40
+      z_control_min: 0.0
+      z_control_max: 0.30
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L1L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L1L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.40
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.40
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L1L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L2L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.18
+      z_signal_max:  0.28
+      z_control_min: 0.0
+      z_control_max: 0.18
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L2L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L2L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.28
+      z_signal_max:  0.48
+      z_control_min: 0.0
+      z_control_max: 0.28
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L2L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L2L2_bin3
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.48
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.48
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L2L2_bin3.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  # ===== 180 MeV =====
+
+  - name: abcd_180mev_L1L1_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.24
+      z_signal_max:  0.32
+      z_control_min: 0.0
+      z_control_max: 0.24
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L1L1_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L1L1_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L1]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.32
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.32
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L1L1_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L1: "0.0025169 - 0.0133 * m + 0.137 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L1L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.30
+      z_signal_max:  0.40
+      z_control_min: 0.0
+      z_control_max: 0.30
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L1L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L1L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L1L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.40
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.40
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L1L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L1L2: "0.001802 - 0.0005 * m + 0.0872 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L2L2_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.18
+      z_signal_max:  0.28
+      z_control_min: 0.0
+      z_control_max: 0.18
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L2L2_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L2L2_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.28
+      z_signal_max:  0.48
+      z_control_min: 0.0
+      z_control_max: 0.28
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L2L2_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L2L2_bin3
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L2]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.48
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.48
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L2L2_bin3.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L2: "0.0021272 - 0.0065 * m + 0.110 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  # ===== L2L3 bins =====
+
+  - name: abcd_80mev_L2L3_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.44
+      z_signal_max:  0.50
+      z_control_min: 0.0
+      z_control_max: 0.44
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L2L3_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_80mev_L2L3_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.080
+      mass_scan_max:  0.080
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.50
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.50
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_80mev_L2L3_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L2L3_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.44
+      z_signal_max:  0.50
+      z_control_min: 0.0
+      z_control_max: 0.44
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L2L3_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_120mev_L2L3_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.120
+      mass_scan_max:  0.120
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.50
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.50
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_120mev_L2L3_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L2L3_bin1
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.44
+      z_signal_max:  0.50
+      z_control_min: 0.0
+      z_control_max: 0.44
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L2L3_bin1.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
+
+  - name: abcd_180mev_L2L3_bin2
+    plot_type: abcd
+    samples: [data]
+    regions: [L2L3]
+    abcd:
+      mass_variable: "vertex_mass"
+      z_variable:    "min_y0"
+      mass_scan_min:  0.180
+      mass_scan_max:  0.180
+      mass_scan_step: 0.001
+      mass_window_half_width: 0.005
+      sideband_gap:   0.002
+      sideband_width: 0.010
+      z_signal_min:  0.50
+      z_signal_max: 1000000000.0
+      z_control_min: 0.0
+      z_control_max: 0.50
+      json_output: "plots/abcd_simps_v11_10pc_miny0_bins/results_180mev_L2L3_bin2.json"
+      blind: true
+      x_label: "$m_{e^+e^-}$ [GeV]"
+      log_y: true
+      sr_sigmas:  1.5
+      gap_sigmas: 0.5
+      sb_sigmas:  3.5
+      mass_resolution:
+        L2L3: "0.0037686 - 0.0289 * m + 0.203 * m**2"
+      lumi_projections:
+        - label: "100% projection"
+          color: "firebrick"
+          linestyle: "-."
+          scale_factor: 10.0
