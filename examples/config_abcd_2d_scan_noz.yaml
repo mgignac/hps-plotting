@@ -244,7 +244,7 @@ plots:
   - name: abcd_2d_scan
     plot_type: abcd
     samples: [data, ap_60, ap_70, ap_80, ap_90, ap_100, ap_110, ap_120, ap_130, ap_140, ap_150, ap_160, ap_170, ap_180]
-    regions: [inclusive, L1L1, L1L2, L2L2]
+    regions: [inclusive] #, L1L1, L1L2, L2L2]
     abcd:
       mass_variable: "vertex_mass"
       z_variable:    "min_y0"

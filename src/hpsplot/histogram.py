@@ -36,6 +36,44 @@ class Histogram2DData:
 
 
 @dataclass
+class Histogram3DData:
+    """Container for 3D histogram data used by the 2D smearing map.
+
+    x and y are the two "slicing" axes (e.g. phi0 and tanLambda); z is the
+    "fitted" axis (e.g. p or omega). A Gaussian is fit to the z distribution in
+    each (x, y) cell to extract a resolution, producing a 2D map over (x, y).
+    contents and errors have shape (n_x_bins, n_y_bins, n_z_bins).
+    """
+    x_edges: np.ndarray
+    y_edges: np.ndarray
+    z_edges: np.ndarray
+    contents: np.ndarray
+    errors: np.ndarray
+
+    @property
+    def x_centers(self):
+        return 0.5 * (self.x_edges[:-1] + self.x_edges[1:])
+
+    @property
+    def y_centers(self):
+        return 0.5 * (self.y_edges[:-1] + self.y_edges[1:])
+
+    @property
+    def z_centers(self):
+        return 0.5 * (self.z_edges[:-1] + self.z_edges[1:])
+
+    def __add__(self, other):
+        """Merge two 3D histograms: sum contents, combine errors in quadrature."""
+        return Histogram3DData(
+            x_edges=self.x_edges.copy(),
+            y_edges=self.y_edges.copy(),
+            z_edges=self.z_edges.copy(),
+            contents=self.contents + other.contents,
+            errors=np.sqrt(self.errors ** 2 + other.errors ** 2),
+        )
+
+
+@dataclass
 class HistogramData:
     """Container for histogram data with bin edges, contents, and errors."""
     bin_edges: np.ndarray
@@ -171,6 +209,43 @@ def fill_histogram_2d(x_values, y_values, weights, x_bins, x_min, x_max, y_bins,
     return Histogram2DData(
         x_edges=x_edges,
         y_edges=y_edges,
+        contents=contents,
+        errors=errors,
+    )
+
+
+def fill_histogram_3d(x_values, y_values, z_values, weights,
+                      x_bins_or_edges, y_bins_or_edges, z_bins, z_min, z_max):
+    """Fill a 3D histogram with weights and sqrt(sum(w^2)) errors.
+
+    x and y are the slicing axes; z is the fitted axis. ``x_bins_or_edges`` and
+    ``y_bins_or_edges`` may each be either an integer bin count (with an implied
+    uniform range set by the caller via the edge array) or an explicit array of
+    bin edges — pass edge arrays to get non-uniform (e.g. wider-in-the-tails)
+    binning. z always uses uniform bins over [z_min, z_max].
+
+    Returns
+    -------
+    Histogram3DData
+        contents[i, j, k] = sum of weights in x-bin i, y-bin j, z-bin k.
+    """
+    x_values = np.asarray(x_values, dtype=float)
+    y_values = np.asarray(y_values, dtype=float)
+    z_values = np.asarray(z_values, dtype=float)
+    weights = np.asarray(weights, dtype=float)
+
+    z_edges = np.linspace(z_min, z_max, z_bins + 1)
+    bins = [x_bins_or_edges, y_bins_or_edges, z_edges]
+
+    sample = np.stack([x_values, y_values, z_values], axis=-1)
+    contents, edges = np.histogramdd(sample, bins=bins, weights=weights)
+    w2_sum, _ = np.histogramdd(sample, bins=bins, weights=weights ** 2)
+    errors = np.sqrt(w2_sum)
+
+    return Histogram3DData(
+        x_edges=edges[0],
+        y_edges=edges[1],
+        z_edges=edges[2],
         contents=contents,
         errors=errors,
     )

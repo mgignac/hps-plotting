@@ -1,10 +1,9 @@
 tree: "tracks"
-output_dir: "plots/track_smearing/"
+output_dir: "plots/track_smearing_fee_3p74_v2/"
 output_format: "pdf"
 beam_energy: 3.74  # GeV — used for scale correction panel (mu / E_beam)
 
-# Global aliases use unsmeared branches (used for smearing derivation: data vs mc_unsmeared).
-# mc_smeared overrides the kinematic aliases via its per-sample aliases block below.
+# Both data and mc read the unsmeared `track` container (not track_smeared).
 aliases:
   track_phi0:        "track./track.phi0_"
   track_omega:       "track./track.omega_"
@@ -23,136 +22,24 @@ aliases:
 
 samples:
   - name: data
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/DATA/v9/v20/0/all.root
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/data/all.root
     sample_type: data
     label: "Data"
     color: "black"
     weight: "1.0"
     scale: 1.0
     derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
+    # uses global aliases — reads unsmeared track branches
 
   - name: mc_unsmeared
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v20/0/all.root
+    directory: /sdf/data/hps/physics2021/fee_ana/v1/3p74/beam
     sample_type: background
-    label: "MC (unsmeared)"
+    label: "MC (beam)"
     color: "#3498db"
     weight: "1.0"
     scale: 1.0
     show_scale: true  # include in scale correction panel
     # uses global aliases — reads unsmeared track branches
-   
-  - name: mc_smeared_flat
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v20-flat/0/all.root
-    sample_type: background
-    label: "MC (const smeared)"
-    color: "#e7d63c"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
-
-  - name: mc_smeared_omega_flat
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v22-omega-flat/0/all.root
-    sample_type: background
-    label: "MC (const omega smeared)"
-    color: "#e7d63c"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
-
-  - name: mc_smeared_tanL
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v20/0/all.root
-    sample_type: background
-    label: "MC (tanL smeared)"
-    color: "#e74c3c"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
-  - name: mc_smeared_omega_tanL
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v22-omega-tanL/0/all.root
-    sample_type: background
-    label: "MC (tanL/omega smeared)"
-    color: "#4a3ce7"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
-  - name: mc_smeared_omega_phi0
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v22-omega-phi0/0/all.root 
-    sample_type: background
-    label: "MC (phi/omega smeared)"
-    color: "#3cdce7"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
-
-  - name: mc_smeared_phi0
-    directory: /sdf/data/hps/users/mgignac/output/analysis/smearing/MC/v9/v20-phi0/0/all.root
-    sample_type: background
-    label: "MC (phi0 smeared)"
-    color: "#78e73c"
-    weight: "1.0"
-    scale: 1.0
-    derive_smearing: false
-    aliases:  # override kinematic branches to use smeared collection
-      track_phi0:       "track_smeared./track_smeared.phi0_"
-      track_omega:      "track_smeared./track_smeared.omega_"
-      track_tan_lambda: "track_smeared./track_smeared.tan_lambda_"
-      track_z0:         "track_smeared./track_smeared.z0_"
-      track_px:         "track_smeared./track_smeared.px_"
-      track_py:         "track_smeared./track_smeared.py_"
-      track_pz:         "track_smeared./track_smeared.pz_"
 
 regions:
   - name: all
@@ -166,6 +53,17 @@ regions:
   - name: bot
     selection: "track_volume == 1"
     label: "Bottom"
+
+  # E/p within 5% of unity: removes bremsstrahlung tracks (radiative tail has E/p>1)
+  - name: eop_core
+    selection: "track_chi2 > 0 and abs(eop - 1) < 0.05"
+    label: "$|E/p-1|<$0.05"
+
+  # phi0 restricted to the well-populated bend-plane core, -0.05 < phi0 < 0.1.
+  # Same baseline as `all` (chi2 > 0) plus the phi0 window.
+  - name: phi0_core
+    selection: "track_chi2 > 0 and track_phi0 > -0.05 and track_phi0 < 0.1"
+    label: "$-0.05<\\phi_0<$0.1"
 
 histograms:
   # --- 1D: fit directly to extract smearing factor ---
@@ -264,6 +162,71 @@ histograms:
     y_label_2d: "$\\omega$ [mm$^{-1}$]"
     tool_variable_name: nHits     # variable name for TrackSmearingTool binned lookup
 
+  # --- momentum quantities normalized by their per-sample fitted peak ---
+  # Each sample's distribution is divided by its own fitted Gaussian peak (per
+  # x-slice for the 2D cases), so data and MC overlay with peaks at 1 and the
+  # scale difference drops out — what remains is purely the resolution (width).
+  # normalize_by_mean: "fit" uses the peak (robust to the radiative low-p tail);
+  # true/"mean" would use the arithmetic mean. Ranges are in units of x / x_peak.
+
+  - name: p_inclusive_norm
+    variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    normalize_by_mean: "fit"
+    bins: 50
+    x_min: 0.7
+    x_max: 1.3
+    x_label: "$p / p_{\\rm peak}$"
+
+  - name: p_vs_tanlambda_norm
+    variable: track_tan_lambda
+    bins: 12
+    x_min: -0.06
+    x_max: 0.06
+    x_label: "tan$\\lambda$"
+    y_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    normalize_by_mean: "fit"            # normalize p per tanLambda slice
+    y_bins: 50
+    y_min: 0.7
+    y_max: 1.3
+    y_label_2d: "$p / p_{\\rm peak}$"
+    tool_variable_name: tanLambda
+
+  - name: p_vs_phi_norm
+    variable: track_phi0
+    bins: 15
+    x_min: -0.1
+    x_max: 0.2
+    x_label: "$\\phi_0$"
+    y_variable: "sqrt(track_px**2 + track_py**2 + track_pz**2)"
+    normalize_by_mean: "fit"            # normalize p per phi0 slice
+    y_bins: 50
+    y_min: 0.7
+    y_max: 1.3
+    y_label_2d: "$p / p_{\\rm peak}$"
+    tool_variable_name: phi0
+
+  - name: omega_inclusive_norm
+    variable: track_omega
+    normalize_by_mean: "fit"
+    bins: 50
+    x_min: 0.7
+    x_max: 1.3
+    x_label: "$\\omega / \\omega_{\\rm peak}$"
+
+  - name: omega_vs_tanlambda_norm
+    variable: track_tan_lambda
+    bins: 12
+    x_min: -0.06
+    x_max: 0.06
+    x_label: "tan$\\lambda$"
+    y_variable: track_omega
+    normalize_by_mean: "fit"            # normalize omega per tanLambda slice
+    y_bins: 50
+    y_min: 0.7
+    y_max: 1.3
+    y_label_2d: "$\\omega / \\omega_{\\rm peak}$"
+    tool_variable_name: tanLambda
+
   # --- z0 smearing ---
 
   - name: z0_inclusive
@@ -311,18 +274,18 @@ plots:
       - all
       - top
       - bot
-    samples: [data, mc_unsmeared, mc_smeared_flat,mc_smeared_tanL,mc_smeared_phi0,mc_smeared_omega_tanL,mc_smeared_omega_phi0]
+      - phi0_core
+    samples: [data, mc_unsmeared]
     smearing:
       data_sample: data
       mc_sample: mc_unsmeared
-      extra_samples: [mc_smeared_tanL,mc_smeared_flat,mc_smeared_phi0,mc_smeared_omega_tanL,mc_smeared_omega_phi0]
       smearing_type: relative
       fit_range: [2.2, 5.2]       # GeV: FEE peak region
       sigma_range: 1.5
-      json_output: "plots/track_smearing/smearing_p.json"
+      json_output: "plots/track_smearing_fee_3p74_v1/smearing_p.json"
       top_region: top             # region used for top-volume tracks
       bot_region: bot             # region used for bot-volume tracks
-      tool_json_output: "plots/track_smearing/tool_smearing.json"
+      tool_json_output: "plots/track_smearing_fee_3p74_v1/tool_smearing.json"
       tool_section: pSmearing     # key in TrackSmearingTool JSON
       scale_panel: false
 
@@ -337,19 +300,64 @@ plots:
       - all
       - top
       - bot
-    samples: [data, mc_unsmeared, mc_smeared_omega_flat, mc_smeared_omega_tanL,mc_smeared_omega_phi0]
+    samples: [data, mc_unsmeared]
     smearing:
       data_sample: data
       mc_sample: mc_unsmeared
-      extra_samples: [mc_smeared_omega_flat,mc_smeared_omega_phi0,mc_smeared_omega_tanL]
       smearing_type: absolute
       fit_range: [-0.0001, 0.0001]
       sigma_range: 1.5
-      json_output: "plots/track_smearing/smearing_omega.json"
+      json_output: "plots/track_smearing_fee_3p74_v1/smearing_omega.json"
       top_region: top
       bot_region: bot
-      tool_json_output: "plots/track_smearing/tool_smearing.json"  # same file; merged
+      tool_json_output: "plots/track_smearing_fee_3p74_v1/tool_smearing.json"  # same file; merged
       tool_section: omegaSmearing
+      scale_panel: false
+
+  # Momentum resolution with the scale factored out (x / <x>). Because the
+  # distributions are centered on 1, smearing_type: absolute here already
+  # measures the relative resolution; fit_range is in normalized units.
+  - name: smearing_p_norm
+    plot_type: smearing
+    histograms:
+      - p_inclusive_norm
+      - p_vs_tanlambda_norm
+      - p_vs_phi_norm
+    regions:
+      - all
+      - top
+      - bot
+      - eop_core
+    samples: [data, mc_unsmeared]
+    smearing:
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: absolute       # data/MC already share the same peak (=1)
+      fit_range: [0.94, 1.06]       # units of p / p_peak; tight window tracks the core peak
+      sigma_range: 1.0              # iterative window = mu +/- 1.0*sigma: core resolution, ignores the tail
+      top_region: top
+      bot_region: bot
+      scale_panel: false
+
+  - name: smearing_omega_norm
+    plot_type: smearing
+    histograms:
+      - omega_inclusive_norm
+      - omega_vs_tanlambda_norm
+    regions:
+      - all
+      - top
+      - bot
+      - eop_core
+    samples: [data, mc_unsmeared]
+    smearing:
+      data_sample: data
+      mc_sample: mc_unsmeared
+      smearing_type: absolute
+      fit_range: [0.9, 1.1]         # units of omega / omega_peak
+      sigma_range: 1.0
+      top_region: top
+      bot_region: bot
       scale_panel: false
 
   - name: smearing_z0_absolute
@@ -362,18 +370,17 @@ plots:
       - all
       - top
       - bot
-    samples: [data, mc_unsmeared, mc_smeared_flat, mc_smeared_omega_tanL, mc_smeared_omega_phi0]
+    samples: [data, mc_unsmeared]
     smearing:
       data_sample: data
       mc_sample: mc_unsmeared
-      extra_samples: [mc_smeared_flat,mc_smeared_omega_tanL,mc_smeared_omega_phi0]
       smearing_type: absolute
       fit_range: [-0.3, 0.3]
       sigma_range: 1.5
-      json_output: "plots/track_smearing/smearing_z0.json"
+      json_output: "plots/track_smearing_fee_3p74_v1/smearing_z0.json"
       top_region: top
       bot_region: bot
-      tool_json_output: "plots/track_smearing/tool_smearing.json"  # same file; merged
+      tool_json_output: "plots/track_smearing_fee_3p74_v1/tool_smearing.json"  # same file; merged
       tool_section: z0Smearing
       #scale_reference: 0.0  # show μ directly (mm offset from 0), not μ/E_beam
       scale_panel: false

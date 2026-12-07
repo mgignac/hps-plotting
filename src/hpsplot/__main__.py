@@ -16,16 +16,21 @@ from .config import load_config, RegionConfig
 from .utils import extract_branch_names
 from .plotting.style import set_hps_style
 from .plotting.stack import plot_stack
-from .plotting.overlay import plot_overlay
+from .plotting.overlay import plot_overlay, plot_region_overlay
 from .plotting.rad_frac import plot_rad_frac
 from .plotting.smearing import plot_smearing, build_tool_json
 from .plotting.abcd import (plot_abcd, plot_abcd_summary, plot_abcd_lumi_projections,
                              write_abcd_json, plot_abcd_aux_histogram,
+                             plot_abcd_z_binned,
                              plot_signal_window_scan,
-                             plot_signal_2d, plot_data_yield_2d)
+                             plot_signal_2d, plot_data_yield_2d,
+                             plot_abcd_scatter, plot_xy_scatter,
+                             run_abcd_injection_scan)
+from .plotting.hist2d import plot_tail_map
 from .plotting.binned import plot_binned_comparison
 from .plotting.run_trend import plot_run_trend
-from .results import process
+from .plotting.cut_yield import plot_cut_yield
+from .results import process, save_histograms_json
 
 
 def main():
@@ -40,6 +45,8 @@ def main():
                         help="Only run these named plot(s) (comma- or space-separated)")
     parser.add_argument("-H", "--histograms", nargs="+", default=None,
                         help="Only plot these histogram(s) from the config")
+    parser.add_argument("-R", "--regions", nargs="+", default=None,
+                        help="Only run these named region(s) (comma- or space-separated)")
     parser.add_argument("--logy", action="store_true",
                         help="Force log y-axis on all histograms")
     parser.add_argument("-v", "--verbose", action="store_true",
@@ -103,6 +110,24 @@ def main():
         for plot in config.plots:
             plot.histograms = [h for h in plot.histograms if h in hist_names]
 
+    # Filter regions if --regions is specified
+    if args.regions:
+        region_names = set()
+        for item in args.regions:
+            for name in item.split(","):
+                name = name.strip()
+                if name:
+                    region_names.add(name)
+        available = {r.name for r in config.regions}
+        unknown = region_names - available
+        if unknown:
+            logger.error("Unknown region(s): %s", ", ".join(sorted(unknown)))
+            logger.info("Available: %s", ", ".join(sorted(available)))
+            sys.exit(1)
+        config.regions = [r for r in config.regions if r.name in region_names]
+        for plot in config.plots:
+            plot.regions = [r for r in plot.regions if r in region_names]
+
     # Override log_y if --logy is specified
     if args.logy:
         for h in config.histograms:
@@ -121,45 +146,13 @@ def main():
 def _enumerate_data_runs(data_cfg):
     """Return (run_label, [filepaths]) pairs grouped by run number.
 
-    Multiple files sharing the same run number (e.g. different segments) are
-    collected into a single list so they are processed together.
-    Respects run_min / run_max on the sample config if set.
-    Files whose names contain no recognised run number are grouped under their stem.
+    Thin wrapper around :func:`hpsplot.sample.enumerate_runs` that respects the
+    run_min / run_max / exclude_runs filters on the data sample config.
     """
-    run_min = data_cfg.run_min
-    run_max = data_cfg.run_max
-    exclude = set(data_cfg.exclude_runs or [])
-
-    runs = {}   # run_label → [fpath, ...]
-    for d in data_cfg.directories:
-        if "*" in d:
-            candidates = sorted(globmod.glob(d))
-        else:
-            p = Path(d)
-            candidates = [str(p)] if p.suffix == ".root" else sorted(str(f) for f in p.glob("*.root"))
-        for fpath in candidates:
-            m = _RUN_RE.search(Path(fpath).name)
-            if m:
-                run = int(m.group(1))
-                if run_min is not None and run < run_min:
-                    continue
-                if run_max is not None and run > run_max:
-                    continue
-                if run in exclude:
-                    continue
-                label = str(run)
-            else:
-                label = Path(fpath).stem
-            runs.setdefault(label, []).append(fpath)
-
-    # Return sorted by run label (numeric where possible)
-    def _sort_key(lbl):
-        try:
-            return (0, int(lbl))
-        except ValueError:
-            return (1, lbl)
-
-    return sorted(runs.items(), key=lambda kv: _sort_key(kv[0]))
+    from .sample import enumerate_runs
+    return enumerate_runs(
+        data_cfg.directories, data_cfg.run_min, data_cfg.run_max, data_cfg.exclude_runs,
+    )
 
 
 def _scale_results(results, scale):
@@ -426,6 +419,33 @@ def _generate_plots(config, results, logger):
         ann_scorer = (ann_model, ann_mean, ann_scale, config.ann.score_variable)
         logger.info("ANN scorer loaded: score_variable='%s'", config.ann.score_variable)
 
+    # ABCD plots load their own raw data outside the histogram pipeline.  All
+    # ABCD plots that share a data sample can reuse a single in-memory load:
+    # the per-plot differences (e.g. min_y0 z_signal/z_control ranges) are
+    # applied downstream of the load, so the raw arrays are identical.  We hold
+    # one cache across the whole plot loop instead of reloading per plot.
+    #
+    # The cache is keyed by sample name only, so the first load fixes the branch
+    # set.  Pre-compute the union of branches needed by *every* ABCD plot (region
+    # selections + each plot's mass/z variables) so the shared load is complete
+    # regardless of which ABCD plot triggers it first.  Per-sample extras
+    # (weight, sample selection, eps2 stages) are added inside _load_sample_raw
+    # from the constant sample config, so they need not be unioned here.
+    abcd_data_cache = {}
+    abcd_global_branches = set()
+    for _pc in config.plots:
+        if _pc.plot_type != "abcd":
+            continue
+        for _rn in _pc.regions:
+            _rc = region_map.get(_rn)
+            if _rc:
+                abcd_global_branches |= extract_branch_names(_rc.selection)
+        if _pc.abcd is not None:
+            abcd_global_branches |= extract_branch_names(_pc.abcd.mass_variable)
+            abcd_global_branches |= extract_branch_names(_pc.abcd.z_variable)
+            for _aux in _pc.abcd.aux_histograms:
+                abcd_global_branches |= extract_branch_names(_aux.variable)
+
     # Generate plots
     logger.info("Generating plots...")
     for plot_cfg in config.plots:
@@ -496,9 +516,12 @@ def _generate_plots(config, results, logger):
                     all_region_branches |= extract_branch_names(rc.selection)
             for aux_cfg in abcd_cfg.aux_histograms:
                 all_region_branches |= extract_branch_names(aux_cfg.variable)
+            # Fold in the global ABCD branch union so the shared cache load (which
+            # may have been triggered by an earlier plot) covers this plot too.
+            all_region_branches |= abcd_global_branches
 
             counts_cache = {}
-            data_cache = {}        # sample_name → raw arrays; shared across all regions
+            data_cache = abcd_data_cache  # raw arrays shared across regions AND plots
             signal_scan_cache = {} # region_name → list of per-eps² scan results
             data_yield_cache = {}  # region_name → {n_data_mass_only, mass_centers, abcd_cfg}
 
@@ -523,6 +546,12 @@ def _generate_plots(config, results, logger):
                     signal_scan_cache=signal_scan_cache,
                     data_yield_cache=data_yield_cache,
                 )
+                if abcd_cfg.scatter_mass_points and region_name in original_base_regions:
+                    plot_abcd_scatter(
+                        plot_cfg, region_cfg, config, samples_map,
+                        outdir, config.output_format,
+                        data_cache=data_cache,
+                    )
 
             if aux_groups:
                 # One histogram per (aux variable, base region) combination
@@ -551,6 +580,10 @@ def _generate_plots(config, results, logger):
                                 abcd_cfg.json_output,
                                 signal_scan_cache=signal_scan_cache or None)
 
+            if abcd_cfg.z_bins:
+                plot_abcd_z_binned(plot_cfg, config, samples_map, counts_cache,
+                                   outdir, config.output_format)
+
             # Window-scan comparison plot: one figure per region showing all
             # signal samples as nsig/nsig_nominal vs hw curves.
             if abcd_cfg.window_scan and signal_scan_cache:
@@ -565,11 +598,100 @@ def _generate_plots(config, results, logger):
 
             # 2D signal yield plot: nsig(mass, ε²) heat map.
             if abcd_cfg.signal_2d_output and signal_scan_cache:
-                plot_signal_2d(signal_scan_cache, outdir, config.output_format)
+                plot_signal_2d(signal_scan_cache, outdir, config.output_format,
+                               plot_name=plot_cfg.name)
                 if data_yield_cache:
                     plot_data_yield_2d(signal_scan_cache, data_yield_cache,
-                                       outdir, config.output_format)
+                                       outdir, config.output_format,
+                                       plot_name=plot_cfg.name)
 
+            if abcd_cfg.injection_sigma_scan and abcd_cfg.injection_scan_json:
+                run_abcd_injection_scan(
+                    plot_cfg, config, samples_map,
+                    data_cache=data_cache,
+                    ann_scorer=ann_scorer,
+                )
+
+            continue
+
+        # 2D scatter / ABCD region visualisation — no mass scan, data only
+        if plot_cfg.plot_type == "abcd_scatter":
+            outdir = plot_cfg.output_dir or config.output_dir
+            all_region_branches = set()
+            for rn in plot_cfg.regions:
+                rc = region_map.get(rn)
+                if rc:
+                    all_region_branches |= extract_branch_names(rc.selection)
+            data_cache = {}
+            for region_name in plot_cfg.regions:
+                region_cfg = region_map.get(region_name)
+                if region_cfg is None:
+                    logger.warning("Region '%s' not found, skipping.", region_name)
+                    continue
+                plot_abcd_scatter(
+                    plot_cfg, region_cfg, config, samples_map,
+                    outdir, config.output_format,
+                    data_cache=data_cache,
+                    all_region_branches=all_region_branches,
+                )
+            continue
+
+        # Generic 2D scatter — arbitrary x/y expressions, auto-ranged axes
+        if plot_cfg.plot_type == "xy_scatter":
+            outdir = plot_cfg.output_dir or config.output_dir
+            for region_name in plot_cfg.regions:
+                region_cfg = region_map.get(region_name)
+                if region_cfg is None:
+                    logger.warning("Region '%s' not found, skipping.", region_name)
+                    continue
+                plot_xy_scatter(
+                    plot_cfg, region_cfg, config, samples_map,
+                    outdir, config.output_format,
+                )
+            continue
+
+        # Tail map: peak-normalized momentum vs an arbitrary quantity (own data load)
+        if plot_cfg.plot_type == "tail_map":
+            outdir = plot_cfg.output_dir or config.output_dir
+            for region_name in plot_cfg.regions:
+                region_cfg = region_map.get(region_name)
+                if region_cfg is None:
+                    logger.warning("Region '%s' not found, skipping.", region_name)
+                    continue
+                plot_tail_map(
+                    plot_cfg, region_cfg, config, samples_map,
+                    outdir, config.output_format,
+                )
+            continue
+
+        # Run-dependent isL1L1 efficiency study: loads own data per run, writes JSON
+        if plot_cfg.plot_type == "l1l1_run_study":
+            from .analysis.l1l1_run_study import run_l1l1_run_study
+            outdir = plot_cfg.output_dir or config.output_dir
+            run_l1l1_run_study(
+                plot_cfg, config, samples_map, region_map,
+                outdir, ann_scorer=ann_scorer,
+            )
+            continue
+
+        # Signal normalization: loads own data, writes JSON cache
+        if plot_cfg.plot_type == "signal_norm":
+            from .analysis.signal_norm import run_signal_norm
+            outdir = plot_cfg.output_dir or config.output_dir
+            run_signal_norm(
+                plot_cfg, config, samples_map, region_map,
+                outdir, ann_scorer=ann_scorer,
+            )
+            continue
+
+        # Signal overlay: data+BG MC from results, signal fresh-loaded and scaled to JSON yield
+        if plot_cfg.plot_type == "signal_overlay":
+            from .analysis.overlay import run_signal_overlay
+            outdir = plot_cfg.output_dir or config.output_dir
+            run_signal_overlay(
+                plot_cfg, config, results, samples_map, region_map, hist_map,
+                outdir, ann_scorer=ann_scorer,
+            )
             continue
 
         # Binned comparison plots iterate over regions but not histograms
@@ -586,6 +708,22 @@ def _generate_plots(config, results, logger):
                         continue
                     plot_binned_comparison(plot_cfg, region_cfg, config, samples_map,
                                            outdir, config.output_format)
+            continue
+
+        # Region overlay: one figure per histogram, regions overlaid (single sample)
+        if plot_cfg.plot_type == "region_overlay":
+            outdir = plot_cfg.output_dir or config.output_dir
+            region_cfgs = [region_map[r] for r in plot_cfg.regions if r in region_map]
+            for hist_name in plot_cfg.histograms:
+                hist_cfg = hist_map.get(hist_name)
+                if hist_cfg is None:
+                    logger.warning("Histogram '%s' not found, skipping.", hist_name)
+                    continue
+                plot_region_overlay(
+                    plot_cfg, hist_cfg, region_cfgs, results,
+                    samples_map, outdir, config.output_format,
+                    run_label=config.run_label,
+                )
             continue
 
         smearing_results = {}  # accumulated per smearing plot for JSON output
@@ -608,6 +746,7 @@ def _generate_plots(config, results, logger):
                         plot_cfg, hist_cfg, region_cfg, results,
                         samples_map, outdir, config.output_format,
                         run_label=config.run_label,
+                        lumi=config.luminosity if config.luminosity else None,
                     )
                 elif plot_cfg.plot_type == "overlay":
                     plot_overlay(
@@ -617,6 +756,12 @@ def _generate_plots(config, results, logger):
                     )
                 elif plot_cfg.plot_type == "rad_frac":
                     plot_rad_frac(
+                        plot_cfg, hist_cfg, region_cfg, results,
+                        samples_map, outdir, config.output_format,
+                        run_label=config.run_label,
+                    )
+                elif plot_cfg.plot_type == "cut_yield":
+                    plot_cut_yield(
                         plot_cfg, hist_cfg, region_cfg, results,
                         samples_map, outdir, config.output_format,
                         run_label=config.run_label,
@@ -673,6 +818,8 @@ def _run_config(config, logger):
     """
     logger.info("Processing samples...")
     results = process(config)
+    if config.histograms_json:
+        save_histograms_json(config, results, config.histograms_json)
     _generate_plots(config, results, logger)
 
     if config.target_lumi is not None and config.luminosity > 0:

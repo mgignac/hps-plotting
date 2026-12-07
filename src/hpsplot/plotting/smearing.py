@@ -9,7 +9,7 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 from .style import add_hps_label
-from ..histogram import Histogram2DData
+from ..histogram import Histogram2DData, Histogram3DData
 
 logger = logging.getLogger(__name__)
 
@@ -224,17 +224,26 @@ def _draw_fit_on_ax(ax, x_label,
 
         if fit_res is not None:
             mu_f, sigma_f, _, _ = fit_res
-            good = errors > 0
-            if np.sum(good) >= 3:
-                try:
-                    popt_curve, _ = curve_fit(
-                        _gaussian, centers[good], contents[good],
-                        p0=[float(np.max(contents[good])), mu_f, sigma_f],
-                        sigma=errors[good], absolute_sigma=True, maxfev=5000,
-                    )
-                    A_plot = popt_curve[0]
-                except Exception:
-                    A_plot = float(np.max(contents[good]))
+
+            # Draw the *core* Gaussian: hold mu/sigma at the iterative core-fit
+            # values and fit only the amplitude, over the same core window. A free
+            # 3-parameter refit over the whole histogram is dragged wide and low by
+            # non-Gaussian tails (e.g. the radiative low-p tail in data), so the
+            # drawn curve would sit below the peak and disagree with the annotated
+            # sigma. The analytic weighted-LS amplitude keeps the curve on the peak.
+            if curve_n_sigma is not None:
+                core = ((centers >= mu_f - curve_n_sigma * sigma_f)
+                        & (centers <= mu_f + curve_n_sigma * sigma_f))
+            else:
+                core = np.ones(len(centers), dtype=bool)
+            core = core & (errors > 0)
+
+            if np.sum(core) >= 1:
+                g = _gaussian(centers[core], 1.0, mu_f, sigma_f)
+                w = 1.0 / errors[core] ** 2
+                denom = float(np.sum(w * g * g))
+                A_plot = (float(np.sum(w * contents[core] * g) / denom)
+                          if denom > 0 else float(np.max(contents)))
             else:
                 A_plot = float(np.max(contents))
 
@@ -716,6 +725,226 @@ def _plot_smearing_2d(plot_cfg, hist_cfg, region_cfg, results, samples_map, outp
 
 
 # ---------------------------------------------------------------------------
+# 2D smearing map (slice in TWO variables, fit a third per cell)
+# ---------------------------------------------------------------------------
+
+def _draw_map(ax, x_edges, y_edges, grid, x_label, y_label, title, cmap,
+              vmin=None, vmax=None, annotate=True, fmt="{:.3f}"):
+    """Draw one (x, y) heatmap of a per-cell scalar, honouring non-uniform edges.
+
+    grid has shape (n_x, n_y); NaN cells are left blank. Returns the mesh so the
+    caller can attach a colorbar.
+    """
+    masked = np.ma.masked_invalid(grid)
+    cmap_obj = plt.get_cmap(cmap).copy()
+    cmap_obj.set_bad(color="#dddddd")  # blank (failed / empty) cells in light grey
+    # pcolormesh wants grid transposed: rows=y, cols=x
+    mesh = ax.pcolormesh(x_edges, y_edges, masked.T, cmap=cmap_obj,
+                         vmin=vmin, vmax=vmax, shading="flat")
+    ax.set_xlabel(x_label, fontsize=10)
+    ax.set_ylabel(y_label, fontsize=10)
+    ax.set_title(title, fontsize=10)
+    ax.tick_params(labelsize=8)
+
+    if annotate:
+        x_centers = 0.5 * (x_edges[:-1] + x_edges[1:])
+        y_centers = 0.5 * (y_edges[:-1] + y_edges[1:])
+        for ix in range(grid.shape[0]):
+            for iy in range(grid.shape[1]):
+                v = grid[ix, iy]
+                if not np.isfinite(v):
+                    continue
+                ax.text(x_centers[ix], y_centers[iy], fmt.format(v),
+                        ha="center", va="center", fontsize=6, color="black")
+    return mesh
+
+
+def _plot_smearing_2d_map(plot_cfg, hist_cfg, region_cfg, results, samples_map,
+                          output_dir, output_format):
+    """Fit the z distribution in every (x, y) cell and produce resolution maps.
+
+    x and y are the two slicing axes (e.g. phi0 and tanLambda); z is the fitted
+    axis (e.g. p). Emits three heatmaps — sigma_data, sigma_mc, and the derived
+    smearing — over the (x, y) plane, plus a per-cell fit-diagnostic canvas.
+    """
+    smearing_cfg = plot_cfg.smearing
+    region_name = region_cfg.name
+    hist_name = hist_cfg.name
+
+    region_results = results.get(region_name, {})
+    h3_data = region_results.get(smearing_cfg.data_sample, {}).get(hist_name)
+    h3_mc = region_results.get(smearing_cfg.mc_sample, {}).get(hist_name)
+
+    if not isinstance(h3_data, Histogram3DData) or not isinstance(h3_mc, Histogram3DData):
+        logger.warning("Expected Histogram3DData for smearing 2D map: %s / %s",
+                       region_name, hist_name)
+        return None
+
+    fit_range = smearing_cfg.fit_range if smearing_cfg.fit_range else None
+    x_edges = h3_data.x_edges
+    y_edges = h3_data.y_edges
+    z_centers = h3_data.z_centers
+    n_x = len(x_edges) - 1
+    n_y = len(y_edges) - 1
+
+    x_label = hist_cfg.x_label or hist_cfg.variable
+    y_label = hist_cfg.y_label_2d or hist_cfg.y_variable
+    z_label = hist_cfg.z_label_3d or hist_cfg.z_variable
+    data_label = samples_map[smearing_cfg.data_sample].label
+    mc_label = samples_map[smearing_cfg.mc_sample].label
+    data_color = samples_map[smearing_cfg.data_sample].color
+    mc_color = samples_map[smearing_cfg.mc_sample].color
+
+    sigma_data = np.full((n_x, n_y), np.nan)
+    sigma_mc = np.full((n_x, n_y), np.nan)
+    smearing = np.full((n_x, n_y), np.nan)
+    smearing_err = np.full((n_x, n_y), np.nan)
+    n_data_cell = np.full((n_x, n_y), np.nan)
+
+    # Per-cell fit diagnostics collected for a combined canvas
+    bin_plot_data = []
+
+    for ix in range(n_x):
+        for iy in range(n_y):
+            y_d = h3_data.contents[ix, iy, :]
+            e_d = h3_data.errors[ix, iy, :]
+            y_m = h3_mc.contents[ix, iy, :]
+            e_m = h3_mc.errors[ix, iy, :]
+
+            n_d = float(np.sum(y_d))
+            n_data_cell[ix, iy] = n_d
+
+            title = (f"{x_label} [{x_edges[ix]:.3g},{x_edges[ix + 1]:.3g}]\n"
+                     f"{y_label} [{y_edges[iy]:.3g},{y_edges[iy + 1]:.3g}]")
+
+            r_d = _iterative_gauss_fit(z_centers, y_d, e_d,
+                                       sigma_range=smearing_cfg.sigma_range,
+                                       fit_range=fit_range,
+                                       core_fraction=smearing_cfg.core_fraction)
+            r_m = _iterative_gauss_fit(z_centers, y_m, e_m,
+                                       sigma_range=smearing_cfg.sigma_range,
+                                       fit_range=fit_range,
+                                       core_fraction=smearing_cfg.core_fraction)
+
+            st = 0.0
+            sigmast = 0.0
+            if r_d is None or r_m is None:
+                logger.debug("2D-map fit failed cell (%d,%d) %s/%s: data=%s mc=%s",
+                             ix, iy, region_name, hist_name,
+                             "OK" if r_d else "FAIL", "OK" if r_m else "FAIL")
+            else:
+                mu_d, s_d, _, s_d_err = r_d
+                mu_m, s_m, _, s_m_err = r_m
+                st, sigmast = _compute_smearing(smearing_cfg, mu_d, s_d, s_d_err,
+                                                mu_m, s_m, s_m_err)
+                # For relative smearing, report sigma/mu so the map is unit-free
+                if smearing_cfg.smearing_type == "relative":
+                    sigma_data[ix, iy] = s_d / mu_d if mu_d else np.nan
+                    sigma_mc[ix, iy] = s_m / mu_m if mu_m else np.nan
+                else:
+                    sigma_data[ix, iy] = s_d
+                    sigma_mc[ix, iy] = s_m
+                smearing[ix, iy] = st
+                smearing_err[ix, iy] = sigmast
+
+            bin_plot_data.append(dict(
+                y_data=y_d, e_data=e_d, r_data=r_d,
+                y_mc=y_m, e_mc=e_m, r_mc=r_m,
+                st=st, sigmast=sigmast, title=title,
+            ))
+
+    n_ok = int(np.sum(np.isfinite(smearing)))
+    logger.info("2D-map %s / %s: %d/%d cells fit successfully",
+                region_name, hist_name, n_ok, n_x * n_y)
+
+    outdir = Path(output_dir)
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    sig_unit = " (rel.)" if smearing_cfg.smearing_type == "relative" else ""
+    smear_label = ("Relative smearing" if smearing_cfg.smearing_type == "relative"
+                   else "Absolute smearing")
+
+    # --- Combined map figure: sigma_data, sigma_mc, smearing, N_data ---
+    fig, axes = plt.subplots(2, 2, figsize=(13, 10))
+    add_hps_label(axes[0][0])
+
+    # Shared color scale for the two sigma panels so they are directly comparable
+    sig_all = np.concatenate([sigma_data[np.isfinite(sigma_data)].ravel(),
+                              sigma_mc[np.isfinite(sigma_mc)].ravel()])
+    s_vmin = float(np.min(sig_all)) if sig_all.size else None
+    s_vmax = float(np.max(sig_all)) if sig_all.size else None
+
+    m0 = _draw_map(axes[0][0], x_edges, y_edges, sigma_data, x_label, y_label,
+                   f"$\\sigma_z / \\langle z\\rangle$ {data_label}{sig_unit}"
+                   if smearing_cfg.smearing_type == "relative"
+                   else f"$\\sigma_z$ {data_label} ({z_label})",
+                   cmap="viridis", vmin=s_vmin, vmax=s_vmax)
+    fig.colorbar(m0, ax=axes[0][0], fraction=0.046, pad=0.04)
+
+    m1 = _draw_map(axes[0][1], x_edges, y_edges, sigma_mc, x_label, y_label,
+                   f"$\\sigma_z / \\langle z\\rangle$ {mc_label}{sig_unit}"
+                   if smearing_cfg.smearing_type == "relative"
+                   else f"$\\sigma_z$ {mc_label} ({z_label})",
+                   cmap="viridis", vmin=s_vmin, vmax=s_vmax)
+    fig.colorbar(m1, ax=axes[0][1], fraction=0.046, pad=0.04)
+
+    m2 = _draw_map(axes[1][0], x_edges, y_edges, smearing, x_label, y_label,
+                   f"{smear_label}  $\\sqrt{{\\sigma_D^2-\\sigma_{{MC}}^2}}$",
+                   cmap="magma")
+    fig.colorbar(m2, ax=axes[1][0], fraction=0.046, pad=0.04)
+
+    m3 = _draw_map(axes[1][1], x_edges, y_edges, n_data_cell, x_label, y_label,
+                   f"$N$ {data_label} per cell", cmap="Greys",
+                   annotate=True, fmt="{:.0f}")
+    fig.colorbar(m3, ax=axes[1][1], fraction=0.046, pad=0.04)
+
+    fig.suptitle(f"{plot_cfg.name}  |  {region_name}  |  {hist_name}", fontsize=12)
+    fig.tight_layout(rect=[0, 0, 1, 0.97])
+    fname = f"{plot_cfg.name}_{region_name}_{hist_name}.{output_format}"
+    fig.savefig(outdir / fname, bbox_inches="tight")
+    plt.close(fig)
+    logger.info("Saved map: %s", outdir / fname)
+
+    # --- Per-cell fit-diagnostic canvas ---
+    n_cells = len(bin_plot_data)
+    n_cols = min(n_y, 6) if n_y > 0 else 1
+    n_rows = (n_cells + n_cols - 1) // n_cols
+    fig_fits, faxes = plt.subplots(n_rows, n_cols,
+                                   figsize=(3.8 * n_cols, 3.0 * n_rows),
+                                   squeeze=False)
+    fig_fits.suptitle(f"{plot_cfg.name}  |  {region_name}  |  {hist_name}  (per-cell fits)",
+                      fontsize=10, y=1.005)
+    for idx, bpd in enumerate(bin_plot_data):
+        row, col = divmod(idx, n_cols)
+        _draw_fit_on_ax(
+            faxes[row][col], z_label,
+            z_centers, bpd["y_data"], bpd["e_data"], bpd["r_data"], data_label, data_color,
+            z_centers, bpd["y_mc"], bpd["e_mc"], bpd["r_mc"], mc_label, mc_color,
+            smearing_cfg.smearing_type, bpd["st"], bpd["sigmast"],
+            title=bpd["title"], compact=True,
+            curve_n_sigma=_effective_sigma_range(smearing_cfg),
+        )
+    for idx in range(n_cells, n_rows * n_cols):
+        row, col = divmod(idx, n_cols)
+        faxes[row][col].set_visible(False)
+    fits_fname = f"{plot_cfg.name}_{region_name}_{hist_name}_fits.{output_format}"
+    fig_fits.savefig(outdir / fits_fname, bbox_inches="tight")
+    plt.close(fig_fits)
+    logger.info("Saved fit canvas: %s", outdir / fits_fname)
+
+    return {
+        "x_edges": x_edges.tolist(),
+        "y_edges": y_edges.tolist(),
+        "sigma_data": sigma_data.tolist(),
+        "sigma_mc": sigma_mc.tolist(),
+        "smearing": smearing.tolist(),
+        "smearing_err": smearing_err.tolist(),
+        "n_data": n_data_cell.tolist(),
+        "is_2d_map": True,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Tool JSON builder
 # ---------------------------------------------------------------------------
 
@@ -747,6 +976,10 @@ def build_tool_json(smearing_cfg, smearing_results, hist_map):
         region_name, hist_name = parts
         hist_cfg = hist_map.get(hist_name)
         if hist_cfg is None:
+            continue
+
+        # The 2D smearing map has no scalar / 1D-binned tool representation.
+        if result.get("is_2d_map"):
             continue
 
         is_top = (region_name == top_region)
@@ -806,6 +1039,9 @@ def plot_smearing(plot_cfg, hist_cfg, region_cfg, results, samples_map, output_d
                        plot_cfg.name)
         return None
 
+    if hist_cfg.z_variable:
+        return _plot_smearing_2d_map(plot_cfg, hist_cfg, region_cfg, results,
+                                     samples_map, output_dir, output_format)
     if hist_cfg.y_variable:
         return _plot_smearing_2d(plot_cfg, hist_cfg, region_cfg, results,
                                  samples_map, output_dir, output_format,

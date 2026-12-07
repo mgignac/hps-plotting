@@ -14,14 +14,14 @@ aliases:
 # ---------------------------------------------------------------------------
 samples:
   - name: data
-    directory: /sdf/data/hps/physics2021/preselection/v8/data_1pc_z0_calb_run_by_run
+    directory: /sdf/data/hps/physics2021/preselection/v9/data_1pc
     sample_type: data
     label: "Data (2021)"
     color: "black"
 
   # ctau [mm] = 8.109e-8 / (ε² × m_MeV)
   - name: ap_90
-    directory: /sdf/data/hps/physics2021/preselection/v8/ap_signal_smeared/ap90MeV
+    directory: /sdf/data/hps/physics2021/preselection/v9/ap_signal_smeared/ap90MeV
     sample_type: signal
     label: "A' 90 MeV"
     color: "#dba134"
@@ -42,7 +42,7 @@ samples:
         color: "#f0c060"
 
   - name: ap_120
-    directory: /sdf/data/hps/physics2021/preselection/v8/ap_signal_smeared/ap120MeV
+    directory: /sdf/data/hps/physics2021/preselection/v9/ap_signal_smeared/ap120MeV
     sample_type: signal
     label: "A' 120 MeV"
     color: "#dba134"
@@ -63,7 +63,7 @@ samples:
         color: "#f0c060"
 
   - name: ap_180
-    directory: /sdf/data/hps/physics2021/preselection/v8/ap_signal_smeared/ap180MeV
+    directory: /sdf/data/hps/physics2021/preselection/v9/ap_signal_smeared/ap180MeV
     sample_type: signal
     label: "A' 180 MeV"
     color: "#dba134"
@@ -88,12 +88,20 @@ samples:
 # ---------------------------------------------------------------------------
 regions:
   - name: inclusive
-    selection: "vertex_mass > 0.0"
+    selection: "(psum>2.8) & (vtx_proj_sig < 2.0)"
     label: "Inclusive"
 
   - name: L1L1
-    selection: "isL1L1"
+    selection: "(isL1L1) & (psum>2.8) & (vtx_proj_sig < 2.0)"
     label: "L1L1"
+
+  - name: L1L2
+    selection: "(isL1L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L1L2"
+
+  - name: L2L2
+    selection: "(isL2L2) & (psum>2.8) & (vtx_proj_sig < 2.0)"
+    label: "L2L2"
 
 # ---------------------------------------------------------------------------
 # Plots
@@ -103,13 +111,13 @@ plots:
   # --- Full mass scan (data only, inclusive) --------------------------------
   - name: abcd_inclusive
     plot_type: abcd
-    samples: [data]
-    regions: [inclusive]
+    samples: [data,ap_120]
+    regions: [inclusive,L1L1,L1L2,L2L2]
     abcd:
       mass_variable: "vertex_mass"
       z_variable:    "min_y0"
-      mass_scan_min:  0.030
-      mass_scan_max:  0.250
+      mass_scan_min:  0.050
+      mass_scan_max:  0.200
       mass_scan_step: 0.003
       mass_window_half_width: 0.005
       sideband_gap:           0.002
@@ -140,7 +148,7 @@ plots:
   - name: abcd_120
     plot_type: abcd
     samples: [data, ap_120]
-    regions: [inclusive, L1L1]
+    regions: [inclusive, L1L1, L1L2, L2L2]
     abcd:
       mass_variable: "vertex_mass"
       z_variable:    "min_y0"
@@ -186,7 +194,7 @@ plots:
   - name: abcd_180
     plot_type: abcd
     samples: [data, ap_180]
-    regions: [inclusive, L1L1]
+    regions: [inclusive, L1L1, L1L2, L2L2]
     abcd:
       mass_variable: "vertex_mass"
       z_variable:    "min_y0"

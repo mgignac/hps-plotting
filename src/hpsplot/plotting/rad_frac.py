@@ -104,31 +104,47 @@ def plot_rad_frac(plot_cfg, hist_cfg, region_cfg, results, samples_map, output_d
         ratio_err = ratio * np.sqrt(rel_num + rel_den)
 
     # Build labels
-    num_labels = [samples_map[n].label for n in num_names]
     den_labels = [samples_map[n].label for n in den_names]
+    den_label_str = " + ".join(den_labels)
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    ax.errorbar(
-        bin_centers, ratio,
-        yerr=ratio_err,
-        fmt="o",
-        color="black",
-        markersize=4,
-        linewidth=1.2,
-    )
+    # With a single numerator, keep the original black-points look. With several
+    # numerators, draw each numerator/denominator ratio as its own curve so they
+    # can be compared directly (e.g. rad vs rad_fix), rather than summed.
+    single = len(num_names) == 1
+    markers = ["o", "s", "^", "D", "v", "P", "X", "*", "<", ">"]
+
+    def _ratio(nc, nesq):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            r = np.where(den_contents > 0, nc / den_contents, 0.0)
+            rel_n = np.where(nc > 0, nesq / nc ** 2, 0.0)
+            rel_d = np.where(den_contents > 0, den_errors_sq / den_contents ** 2, 0.0)
+            return r, r * np.sqrt(rel_n + rel_d)
+
+    for i, s_name in enumerate(num_names):
+        hdata = region_results.get(s_name, {}).get(hist_name)
+        if hdata is None:
+            continue
+        r, r_err = _ratio(hdata.bin_contents, hdata.bin_errors ** 2)
+        color = "black" if single else samples_map[s_name].color
+        ax.errorbar(
+            bin_centers, r, yerr=r_err,
+            fmt=markers[i % len(markers)], color=color,
+            markersize=4, linewidth=1.2,
+            label=f"{samples_map[s_name].label} / ({den_label_str})",
+        )
 
     ax.axhline(0.0, color="gray", linestyle="--", linewidth=0.8)
 
     ax.set_xlabel(hist_cfg.x_label if hist_cfg.x_label else hist_cfg.variable)
-    frac_label = f"{' + '.join(num_labels)} / ({' + '.join(den_labels)})"
-    ax.set_ylabel(f"Radiative fraction")
+    ax.set_ylabel("Radiative fraction")
     ax.set_ylim(plot_cfg.ratio_y_min, plot_cfg.ratio_y_max)
 
     if hist_cfg.log_y:
         ax.set_yscale("log")
 
-    ax.legend([frac_label], loc="upper right")
+    ax.legend(loc="upper right")
     add_hps_label(ax, run_label=run_label)
 
     # Save

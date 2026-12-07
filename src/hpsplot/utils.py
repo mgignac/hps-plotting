@@ -31,6 +31,12 @@ FUNCTIONS = {
     "max": np.maximum,
     "min": np.minimum,
     "pow": np.power,
+    "floor": np.floor,
+    # bit(x, n): the n-th bit of integer x (0 or 1). Lets selections test
+    # individual bits of a packed field such as `hit_pattern` without needing
+    # bitwise operators, e.g. bit(hit_pattern, 12) == 0  -> that sensor missing.
+    "bit": lambda x, n: np.right_shift(np.asarray(x).astype(np.int64),
+                                       np.asarray(n).astype(np.int64)) & 1,
 }
 
 # Boolean keywords mapped to lowercase

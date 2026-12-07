@@ -32,7 +32,7 @@ samples:
     color: "black"
 
   - name: simp120_scan
-    directory: /path/to/simp/mc/simp120MeV   # TODO: update to actual SIMP MC path
+    directory: /sdf/data/hps/physics2021/preselection/v9/simp_signal_smeared/simp120MeV  
     sample_type: signal
     signal_type: simp
     label: "SIMP 120 MeV"

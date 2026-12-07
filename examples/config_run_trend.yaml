@@ -1,5 +1,5 @@
 tree: "preselection"
-output_dir: "plots/run_trend/"
+output_dir: "plots/run_trend_withcorrection/"
 output_format: "pdf"
 lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
 hit_cat_file: /sdf/data/hps/users/mgignac/software/2021-ana/plotting/data/hit_cat_frac.txt

@@ -8,6 +8,13 @@ import yaml
 
 
 @dataclass
+class SignalStageConfig:
+    """One named cut in the SIMP MC staged-efficiency chain."""
+    name: str
+    selection: str
+
+
+@dataclass
 class Eps2ScanConfig:
     """Auto-generate lifetime-reweighted signal yields for a grid of ε² values.
 
@@ -23,6 +30,12 @@ class Eps2ScanConfig:
     gen_length_mm: float = 1500.0
     target_z_mm: float = -1.1
     base_weight: str = "weight"
+    analytic: bool = False  # when True, compute yields purely from Eq. 4 (no MC arrays needed)
+    # SIMP staged-efficiency: psum window and sequential named cuts
+    psum_branch: str = "psum"
+    signal_psum_min: Optional[float] = None  # lower bound; None = no psum cut on MC
+    signal_psum_max: Optional[float] = None  # upper bound; None = no psum cut on MC
+    signal_stages: List["SignalStageConfig"] = field(default_factory=list)
 
 
 @dataclass
@@ -75,12 +88,20 @@ class SampleConfig:
     run_min: Optional[int] = None      # inclusive lower bound on run number (data only)
     run_max: Optional[int] = None      # inclusive upper bound on run number (data only)
     exclude_runs: List[int] = field(default_factory=list)  # run numbers to skip entirely
+    runs: List[int] = field(default_factory=list)  # if set, keep only these run numbers
     # Multiple weight scenarios sharing the same ROOT data (load once, weight N times).
     # When non-empty, weight_scan_exprs() iterates over these instead of the default weight.
     weight_scan: List[WeightScanEntry] = field(default_factory=list)
     eps2_scan: Optional["Eps2ScanConfig"] = None
     signal_type: str = "aprime"          # "aprime" or "simp"
     simp: Optional["SimpConfig"] = None  # dark sector params; required when signal_type="simp"
+    # Pseudo-data injection: when True, this signal sample's (base-weighted) counts are
+    # added to the data sample's ABCD region counts (A, B, C, D) before the estimate is run.
+    # The scale factor is chosen so that the injected signal in region A equals
+    # inject_nsig_sigma × √(N_bkg_A) at the mass bin closest to ap_mass (or the
+    # single mass bin when running a single-point ABCD).  No lifetime reweighting is applied.
+    inject_as_pseudo_data: bool = False
+    inject_nsig_sigma: float = 5.0  # target excess in units of Poisson σ = √N_bkg_A
 
     def __post_init__(self):
         # Normalize directory to a list
@@ -131,18 +152,42 @@ class HistogramConfig:
     y_max: float = 1.0
     y_label_2d: str = ""  # y-axis label for 2D (y_label is repurposed as "Events" for 1D)
     tool_variable_name: str = ""  # track variable name for TrackSmearingTool binned lookup (e.g. "tanLambda")
+    # Optional explicit bin edges for the x / y slicing axes. When set they
+    # override bins/x_min/x_max (resp. y_bins/y_min/y_max) and enable non-uniform
+    # (e.g. wider-in-the-tails) binning. Used by the 2D smearing map.
+    x_edges: List[float] = field(default_factory=list)
+    y_edges: List[float] = field(default_factory=list)
+    # Optional 3D fields — if z_variable is set, x and y are BOTH slicing axes
+    # and z is the fitted axis (2D smearing map: fit z per (x, y) cell).
+    z_variable: str = ""
+    z_bins: int = 50
+    z_min: float = 0.0
+    z_max: float = 1.0
+    z_label_3d: str = ""  # label of the fitted (z) quantity, e.g. "$p$ [GeV]"
     y_top_scale: float = 1.0  # multiply auto top y-limit by this factor (e.g. 5.0 adds headroom for legend)
+    normalize_by_mean: Union[bool, str] = False
+    # Divide the measured variable by a per-sample scale before filling, so each
+    # sample centers at 1 and only the resolution (width) remains. For 2D the
+    # y_variable is normalized per x-slice. Set the (y_)range around 1 (e.g.
+    # 0.6-1.4) and fit_range in the same normalized units.
+    #   true / "mean" → divide by the arithmetic mean (pulled off-peak by tails)
+    #   "fit"         → divide by the fitted Gaussian peak (centers the peak at 1)
 
 
 @dataclass
 class FitConfig:
-    function: str = "exponential"  # only "exponential" for now
+    function: str = "exponential"  # "exponential" or "gaussian"
     sample: Union[str, List[str]] = ""  # which sample(s) to fit
     x_min: float = None            # fit range (defaults to histogram range)
     x_max: float = None
     p0: List[float] = field(default_factory=list)  # initial parameters [A, lambda]
     color: str = "red"
     show_params: bool = True       # display fit result text on plot
+    core_sigma: Optional[float] = None  # gaussian: iteratively refit within mu +- core_sigma*sigma
+    param_scale: float = 1.0       # multiply displayed mu/sigma/lambda (e.g. 1000 for GeV -> MeV)
+    param_units: str = ""          # unit string appended to displayed params (e.g. "MeV")
+    json_output: str = ""          # if set, merge fit parameters into this JSON (keyed plot/region/hist)
+    center: bool = False           # overlay: shift each fitted sample so its fitted mu is at 0 (reported mu unchanged)
 
     def __post_init__(self):
         # Normalize sample to a list
@@ -238,6 +283,133 @@ class ABCDAuxConfig:
 
 
 @dataclass
+class SignalNormConfig:
+    """Configuration for the signal normalization step (plot_type: signal_norm).
+
+    Computes expected signal yields in a user-defined normalization region and
+    writes the results to a JSON file. Downstream steps (signal_overlay, abcd)
+    can read this JSON instead of recomputing signal normalization.
+    """
+    mass_variable: str                         # expression for invariant mass
+    mass_scan_min: float = 0.060               # GeV: start of mass scan
+    mass_scan_max: float = 0.180               # GeV: end of mass scan (inclusive)
+    mass_scan_step: float = 0.010              # GeV: step between mass bin centers
+    mass_window_half_width: float = 0.0005     # GeV: signal window = center ± half_width
+    norm_region: str = ""                      # region used for Eq. 4 N_data counting; default = first listed
+    output_json: str = "signal_norm.json"      # path to write JSON output
+    use_cached: bool = True                    # if True and output_json exists, skip computation
+    scaling_rad_frac: Optional[Union[float, str]] = None     # overrides global scaling_rad_frac
+    scaling_rad_acceptance: Optional[Union[float, str]] = None  # overrides global scaling_rad_acceptance
+
+
+@dataclass
+class SignalOverlayConfig:
+    """Configuration for signal overlay plots (plot_type: signal_overlay).
+
+    Signal is loaded from MC files, lifetime-weighted for each eps2 in eps2_values,
+    and scaled so its integral in [mass_to_show ± half_width] equals the Eq. 4
+    expected yield read from signal_norm_json.  Data and background MC are
+    taken from the standard histogram pipeline results (norm_region, no mass cut).
+    """
+    signal_norm_json: str                      # path to signal_norm JSON (Step 1 output)
+    eps2_values: List[float] = field(default_factory=list)  # ε² values to overlay
+    eps2_to_show: Optional[float] = None       # single ε²; ignored when eps2_values is set
+    mass_to_show: Optional[float] = None       # GeV; defaults to each signal sample's ap_mass
+    mass_variable: str = ""                    # overrides JSON meta mass_variable if set
+
+
+@dataclass
+class CutYieldConfig:
+    """Configuration for cut-integrated yield plots (plot_type: cut_yield).
+
+    At each bin position i the y-value is the integral of the histogram
+    from bin i to the last bin ("right") or from the first bin to bin i
+    ("left").  Use "right" to show "events passing cut > x" and "left"
+    for "events passing cut < x".
+    """
+    direction: str = "right"  # "right" or "left"
+
+    def __post_init__(self):
+        if self.direction not in ("right", "left"):
+            raise ValueError(
+                f"Invalid cut_yield direction '{self.direction}'. Must be 'right' or 'left'."
+            )
+
+
+@dataclass
+class L1L1RunStudyConfig:
+    """Configuration for the run-dependent isL1L1 efficiency study (plot_type: l1l1_run_study).
+
+    Plots the expected prompt-A' signal yield as a function of run number under two
+    methods (see examples/config_l1l1_run_study_120.yaml):
+
+      * Method A (MC efficiency): the data dN/dm is counted in the *baseline* region
+        (no isL1L1) and the resulting Eq. 4 yield is multiplied by a flat, run-independent
+        isL1L1 efficiency measured on the signal A' MC sample.
+      * Method B (data-absorbed): the data dN/dm is counted in the *l1l1* region (baseline
+        & isL1L1) so the run-dependent data inefficiency is baked into dN/dm; no MC
+        efficiency is applied.
+
+    The baseline and l1l1 regions must differ only by the isL1L1 requirement for the
+    Method-B / Method-A ratio to equal the clean data/MC isL1L1 efficiency ratio.
+    """
+    mass_variable: str                          # expression for invariant mass
+    baseline_region: str                        # region name (no isL1L1) for Method-A data count + eff denominator
+    l1l1_region: str                            # region name (baseline & isL1L1) for Method-B + eff numerator
+    signal_sample: str                          # signal A' MC sample used to measure eff_MC(isL1L1)
+    rad_sample: str = ""                         # radiative SM MC sample; enables Method C = Method B × (eff_sig/eff_rad)
+    ap_mass: float = 0.120                       # GeV: A' pole mass (mass window center)
+    mass_window_half_width: float = 0.0025       # GeV: signal window = ap_mass ± half_width; δm = 2·hw
+    eps2: float = 1.0e-8                          # ε² used in the Eq. 4 prefactor (common to both methods)
+    rad_frac: Optional[Union[float, str]] = None  # f_rad; float or expr in m [GeV]; defaults to global scaling_rad_frac
+    data_sample: str = ""                        # data sample name; defaults to plot.data_sample / first data sample
+    output_json: str = "l1l1_run_study.json"     # path to write JSON output
+    show_ratio: bool = True                      # if True, draw a lower Method-B / Method-A ratio panel
+    per_lumi: bool = True                        # if True, divide dN/dm by per-run luminosity (events / GeV / pb^-1)
+    ratio_y_min: Optional[float] = None          # lower B/A panel limit; None = autoscale
+    ratio_y_max: Optional[float] = None          # upper B/A panel limit; None = autoscale
+
+
+@dataclass
+class XYScatterConfig:
+    """Configuration for a generic 2D histogram scatter plot (plot_type: xy_scatter)."""
+    x_variable: str              # expression for x-axis
+    y_variable: str              # expression for y-axis
+    x_label: str = "x"
+    y_label: str = "y"
+    x_min: Optional[float] = None  # auto from 1st/99th percentile if None
+    x_max: Optional[float] = None
+    y_min: Optional[float] = None
+    y_max: Optional[float] = None
+    x_bins: int = 100
+    y_bins: int = 100
+
+
+@dataclass
+class TailMapConfig:
+    """Config for plot_type: tail_map — a 2D map of peak-normalized momentum
+    (p / p_peak) versus an arbitrary quantity, to study where the radiative tail
+    (p / p_peak < 1) comes from. The y variable is divided by the per-sample
+    fitted Gaussian peak (data-derived, so it cannot be an expression)."""
+    x_variable: str                          # expression for the x-axis quantity
+    x_label: str = "x"
+    x_min: Optional[float] = None            # auto from 0.5/99.5 percentile if None
+    x_max: Optional[float] = None
+    x_bins: int = 60
+    p_variable: str = "sqrt(track_px**2 + track_py**2 + track_pz**2)"  # momentum expression
+    y_label: str = "$p / p_{\\rm peak}$"
+    y_min: float = 0.7
+    y_max: float = 1.3
+    y_bins: int = 60
+    sample: str = ""                         # sample to plot; default = first of plot.samples
+    min_column_entries: int = 20             # blank x-columns with fewer entries (avoids low-stat artifacts)
+    column_normalize: bool = True            # normalize each x-column to unit area (conditional density)
+    log_color: bool = False                  # log color scale
+    profile: bool = True                     # overlay per-column median + 16/84% quantile lines
+    cmap: str = "viridis"
+
+
+@dataclass
 class ABCDConfig:
     mass_variable: str                      # expression for invariant mass
     z_variable: str                         # expression for vertex Z position
@@ -267,6 +439,7 @@ class ABCDConfig:
     mass_resolution: Dict[str, str] = field(default_factory=dict)  # region → sigma(m) expression
     lumi_projections: List[LumiProjectionConfig] = field(default_factory=list)
     json_output: str = ""  # path to write per-mass-bin results JSON; empty = no output
+    blind: bool = False   # when True, region-A observed counts are never plotted or written to JSON
     # --- signal normalization region ---
     # Name of a region (defined in the global regions list) to use as the
     # reference for Eq. 4 signal normalization.  N_data and N_mc are both
@@ -305,6 +478,27 @@ class ABCDConfig:
     # Each entry auto-generates disjoint per-bin regions from the base regions in
     # the plot and produces a histogram of integrated ABCD / data / MC vs that variable.
     aux_histograms: List["ABCDAuxConfig"] = field(default_factory=list)
+    # --- signal injection strength scan ---
+    # When non-empty, run_abcd_injection_scan() iterates over these σ values and
+    # records how the ABCD estimate, background bias, and pull evolve as more signal
+    # is injected.  Results are written to injection_scan_json.
+    # Requires at least one sample with inject_as_pseudo_data=True and ap_mass set.
+    injection_sigma_scan: List[float] = field(default_factory=list)
+    injection_scan_json: str = ""  # path to write injection scan JSON; empty = skip
+    # --- z-binned ABCD estimate ---
+    # When non-empty, the background estimate is also computed per-bin in z_variable
+    # within the signal z range.  B and D remain integrated over their respective
+    # control ranges; only A_i and C_i are restricted to each z bin.
+    # estimate_i = N_B * N_C_i / N_D
+    # Bin edges must lie within [z_signal_min, z_signal_max].
+    z_bins: List[float] = field(default_factory=list)
+    # --- 2D scatter / region visualisation ---
+    # When non-empty, produce two per-region plots:
+    #   scatter_{region}.ext        — 2D histogram (z_variable vs mass) for data
+    #   scatter_abcd_{region}.ext   — same with ABCD boundary lines at each listed mass [GeV]
+    scatter_mass_points: List[float] = field(default_factory=list)
+    # Y-axis label for the scatter plots.  Defaults to the z_variable expression.
+    z_label: str = ""
 
 
 @dataclass
@@ -321,18 +515,31 @@ class PlotConfig:
     background_fractions: Dict[str, float] = field(default_factory=dict)
     signal_fractions: Dict[str, float] = field(default_factory=dict)
     output_dir: str = ""  # per-plot override; falls back to global output_dir
+    show_ratio: bool = True
+    show_lumi: bool = False  # stack: print the data luminosity under the HPS label
     ratio_y_min: float = 0.5
     ratio_y_max: float = 1.5
+    ratio_label: str = "Data / MC"  # overlay ratio-panel y label
     fit: Optional[FitConfig] = None
     smearing: Optional[SmearingConfig] = None
     abcd: Optional[ABCDConfig] = None
     binned: Optional[BinnedConfig] = None
+    signal_norm: Optional["SignalNormConfig"] = None
+    signal_overlay: Optional["SignalOverlayConfig"] = None
+    xy_scatter: Optional[XYScatterConfig] = None
+    tail_map: Optional[TailMapConfig] = None
+    cut_yield: Optional[CutYieldConfig] = None
+    l1l1_run_study: Optional["L1L1RunStudyConfig"] = None
 
     def __post_init__(self):
-        if self.plot_type not in ("stack", "overlay", "rad_frac", "smearing", "abcd", "binned", "run_trend"):
+        if self.plot_type not in ("stack", "overlay", "region_overlay", "rad_frac", "smearing", "abcd",
+                                   "abcd_scatter", "binned", "run_trend", "signal_norm", "signal_overlay",
+                                   "xy_scatter", "tail_map", "cut_yield", "l1l1_run_study"):
             raise ValueError(
                 f"Invalid plot_type '{self.plot_type}' for plot '{self.name}'. "
-                "Must be 'stack', 'overlay', 'rad_frac', 'smearing', 'abcd', 'binned', or 'run_trend'."
+                "Must be 'stack', 'overlay', 'region_overlay', 'rad_frac', 'smearing', 'abcd', 'binned', "
+                "'run_trend', 'signal_norm', 'signal_overlay', 'xy_scatter', 'tail_map', 'cut_yield', "
+                "or 'l1l1_run_study'."
             )
 
 
@@ -346,7 +553,7 @@ class Config:
     output_format: str = "pdf"
     tree: str = ""
     luminosity: float = 1.0
-    lumi_file: str = ""
+    lumi_file: Union[str, List[str]] = ""  # list → per-run lumi summed across files
     aliases: Dict[str, str] = field(default_factory=dict)
     beam_energy: Optional[float] = None  # beam energy in GeV; used for scale correction panel
     scaling_mass_variable: str = ""      # expression for invariant mass used in Eq. 4 scaling
@@ -359,6 +566,7 @@ class Config:
     hit_cat_ref_run: int = 0             # reference run for hit-category SF (SF = frac(run)/frac(ref))
     hit_cat_poly_order: int = -1         # degree of polynomial SF fit; -1 = use closest-run lookup
     target_lumi: Optional[float] = None  # if set, produce a second set of plots scaled to this luminosity [pb^-1]
+    histograms_json: str = ""            # if set, dump all filled 1D histograms (+ lumi, sample info) to this JSON
 
 
 def load_config(path: str) -> Config:
@@ -384,6 +592,7 @@ def load_config(path: str) -> Config:
         hit_cat_ref_run=raw.get("hit_cat_ref_run", 0),
         hit_cat_poly_order=raw.get("hit_cat_poly_order", -1),
         target_lumi=raw.get("target_lumi", None),
+        histograms_json=raw.get("histograms_json", ""),
     )
 
     for s in raw.get("samples", []):
@@ -394,7 +603,9 @@ def load_config(path: str) -> Config:
         sample = SampleConfig(**s)
         sample.weight_scan = [WeightScanEntry(**e) for e in weight_scan_raw]
         if eps2_scan_raw is not None:
+            stages_raw = eps2_scan_raw.pop("signal_stages", [])
             sample.eps2_scan = Eps2ScanConfig(**eps2_scan_raw)
+            sample.eps2_scan.signal_stages = [SignalStageConfig(**st) for st in stages_raw]
         if simp_raw is not None:
             sample.simp = SimpConfig(**simp_raw)
         if not sample.tree:
@@ -408,10 +619,16 @@ def load_config(path: str) -> Config:
         config.histograms.append(HistogramConfig(**h))
 
     for p in raw.get("plots", []):
-        fit_raw     = p.pop("fit", None)
-        smearing_raw = p.pop("smearing", None)
-        abcd_raw    = p.pop("abcd", None)
-        binned_raw  = p.pop("binned", None)
+        fit_raw             = p.pop("fit", None)
+        smearing_raw        = p.pop("smearing", None)
+        abcd_raw            = p.pop("abcd", None)
+        binned_raw          = p.pop("binned", None)
+        signal_norm_raw     = p.pop("signal_norm", None)
+        signal_overlay_raw  = p.pop("signal_overlay", None)
+        xy_scatter_raw      = p.pop("xy_scatter", None)
+        tail_map_raw        = p.pop("tail_map", None)
+        cut_yield_raw       = p.pop("cut_yield", None)
+        l1l1_run_study_raw  = p.pop("l1l1_run_study", None)
         plot = PlotConfig(**p)
         if fit_raw is not None:
             plot.fit = FitConfig(**fit_raw)
@@ -419,6 +636,10 @@ def load_config(path: str) -> Config:
             plot.smearing = SmearingConfig(**smearing_raw)
         if binned_raw is not None:
             plot.binned = BinnedConfig(**binned_raw)
+        if signal_norm_raw is not None:
+            plot.signal_norm = SignalNormConfig(**signal_norm_raw)
+        if signal_overlay_raw is not None:
+            plot.signal_overlay = SignalOverlayConfig(**signal_overlay_raw)
         if abcd_raw is not None:
             lumi_proj_raw = abcd_raw.pop("lumi_projections", [])
             aux_hist_raw  = abcd_raw.pop("aux_histograms", [])
@@ -427,6 +648,14 @@ def load_config(path: str) -> Config:
                 plot.abcd.lumi_projections.append(LumiProjectionConfig(**lp))
             for ah in aux_hist_raw:
                 plot.abcd.aux_histograms.append(ABCDAuxConfig(**ah))
+        if xy_scatter_raw is not None:
+            plot.xy_scatter = XYScatterConfig(**xy_scatter_raw)
+        if tail_map_raw is not None:
+            plot.tail_map = TailMapConfig(**tail_map_raw)
+        if cut_yield_raw is not None:
+            plot.cut_yield = CutYieldConfig(**cut_yield_raw)
+        if l1l1_run_study_raw is not None:
+            plot.l1l1_run_study = L1L1RunStudyConfig(**l1l1_run_study_raw)
         config.plots.append(plot)
 
     # Auto-populate samples for rad_frac plots from rad_frac_role annotations

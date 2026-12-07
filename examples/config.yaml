@@ -1,5 +1,5 @@
 tree: "preselection"
-output_dir: "plots/pCorrectedData/"
+output_dir: "plots/stacked_plots_v11_scale/"
 output_format: "pdf"
 lumi_file: /sdf/data/hps/physics2021/preselection/v2/data/lumi_batch1.txt
 
@@ -34,10 +34,13 @@ aliases:
   vtx_x: "vertex./vertex.pos_.fX"
   vtx_y: "vertex./vertex.pos_.fY"
   vtx_z: "vertex./vertex.pos_.fZ"
+  vtx_px: "vertex./vertex.p_.fX"
+  vtx_py: "vertex./vertex.p_.fY"
+  vtx_pz: "vertex./vertex.p_.fZ"
 
 samples:
   - name: data
-    directory: /sdf/data/hps/physics2021/preselection/v8/data_1pc_pScaleCorr
+    directory: /sdf/data/hps/physics2021/preselection/v12/data_1pc
     sample_type: data
     label: "Data"
     color: "black"
@@ -47,17 +50,17 @@ samples:
     run_max: 14200 #14282 #14282
 
   - name: tridents
-    directory: /sdf/data/hps/physics2021/preselection/v8/tritrig_z0calib_smeared/
+    directory: /sdf/data/hps/physics2021/preselection/v12/tritrig_smeared/
     sample_type: background
     label: "Tridents"
     color: "#e74c3c"
     weight: "weight"
     selection : "(ele_has_truth_link==1 && pos_has_truth_link==1)"
-    scale: 1.02 
-    lumi_scale: true 
+    scale: 1.02
+    lumi_scale: true
 
   - name: wab
-    directory: /sdf/data/hps/physics2021/preselection/v8/wab_z0calib_smeared/
+    directory: /sdf/data/hps/physics2021/preselection/v12/wab_smeared/
     sample_type: background
     label: "WAB"
     color: "#3498db"
@@ -67,9 +70,9 @@ samples:
     lumi_scale: true
 
   - name: oot
-    directory: 
-      - /sdf/data/hps/physics2021/preselection/v8/wab_z0calib_smeared/
-      - /sdf/data/hps/physics2021/preselection/v8/tritrig_z0calib_smeared/
+    directory:
+      - /sdf/data/hps/physics2021/preselection/v12/wab_smeared/
+      - /sdf/data/hps/physics2021/preselection/v12/tritrig_smeared/
     sample_type: background
     label: "Out-of-time"
     color: "#b3807b"
@@ -77,22 +80,6 @@ samples:
     selection : "(ele_has_truth_link==0 || pos_has_truth_link==0)"
     scale: 2.2
     lumi_scale: true
-
-  - name: signal_120_eps4
-    directory: /sdf/data/hps/physics2021/preselection/v7/ap_signal_smeared/ap120MeV
-    sample_type: signal
-    label: "$m_{A'} = 120$ MeV, $\\epsilon = 10^{-4}$"
-    color: "#db3442"
-    weight: "weight * 1500.0 * exp(-true_ap.vtx_z_ / (true_ap_betagamma * 0.067)) / (true_ap_betagamma * 0.067)"
-    scale: 1.0
-
-  - name: signal_120_eps5
-    directory: /sdf/data/hps/physics2021/preselection/v7/ap_signal_smeared/ap120MeV
-    sample_type: signal
-    label: "$m_{A'} = 120$ MeV, $\\epsilon = 10^{-5}$"
-    color: "#dba134"
-    weight: "weight * 1500.0 * exp(-true_ap.vtx_z_ / (true_ap_betagamma * 6.67)) / (true_ap_betagamma * 6.67)"
-    scale: 1.0
 
 regions:
 
@@ -108,6 +95,15 @@ regions:
   - name: loose_L1L2
     selection: "isL1L2"
     label: "L1L2"
+  - name: L1L1_clus_dt
+    selection: "isL1L1 && abs(ele_clus_time - pos_clus_time) < 2.5"
+    label: "L1L1, $|\\Delta t_{clus}| < 2.5$ ns"
+
+  # Event-dump z0-product-significance selection (mass window left inclusive):
+  #   isL1L1, psum>3, vtx_proj_sig<2.8, z0 product sig < -5, vtx_z > 5 mm
+  - name: z0sig_cuts
+    selection: "isL1L1 && (psum > 3.0) && (vtx_proj_sig < 2.8) && ((ele_z0 * pos_z0 / sqrt((pos_z0 * ele_y0err)**2 + (ele_z0 * pos_y0err)**2)) < -5.0) && (vtx_z > 5.0)"
+    label: "L1L1, $p_{sum}>3$, $\\sigma_{proj}<2.8$, z0 prod sig $<-5$, $z>5$ mm"
 
 histograms:
   # Vertex
@@ -135,12 +131,12 @@ histograms:
   # Momentum sum
   - name: psum
     variable: psum_scalar #psum
-    bins: 24
-    x_min: 3.0
-    x_max: 4.2
-    #bins: 50
-    #x_min: 0.0
-    #x_max: 6.0
+    #bins: 24
+    #x_min: 3.0
+    #x_max: 4.2
+    bins: 50
+    x_min: 0.0
+    x_max: 6.0
     x_label: "$p_{e^-} + p_{e^+}$ [GeV]"
 
   # Electron
@@ -253,6 +249,22 @@ histograms:
     x_max: 5.0
     x_label: "$d_0^{e^+}$ [mm]"
 
+  - name: d0_sum
+    variable: "ele_d0 + pos_d0"
+    bins: 50
+    x_min: -5.0
+    x_max: 5.0
+    x_label: "$d_0^{e^-} + d_0^{e^+}$ [mm]"
+    log_y: true
+
+  - name: d0_product
+    variable: "ele_d0 * pos_d0"
+    bins: 50
+    x_min: -3.0
+    x_max: 3.0
+    x_label: "$d_0^{e^-} \\cdot d_0^{e^+}$ [mm$^2$]"
+    log_y: true
+
   - name: pos_z0
     variable: pos_z0
     bins: 50
@@ -260,6 +272,30 @@ histograms:
     x_max: 1.0
     x_label: "$z_0^{e^+}$ [mm]"
     log_y : true
+
+  - name: ele_y0err
+    variable: ele_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^-}$ [mm]"
+    log_y: true
+
+  - name: pos_y0err
+    variable: pos_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\sigma_{y_0}^{e^+}$ [mm]"
+    log_y: true
+
+  - name: max_y0err
+    variable: max_y0err
+    bins: 50
+    x_min: 0.0
+    x_max: 0.15
+    x_label: "$\\max(\\sigma_{y_0}^{e^-}, \\sigma_{y_0}^{e^+})$ [mm]"
+    log_y: true
 
   # Cluster
   - name: ele_clus_energy
@@ -347,6 +383,22 @@ histograms:
     x_label: "min $|y_0|$ [mm]"
     log_y : true
 
+  - name: min_y0_vtx_proj
+    variable: min_y0_vtx_proj
+    bins: 50
+    x_min: 0.0
+    x_max: 1.0
+    x_label: "$\\min |y_0^{vtx-proj}|$ [mm]"
+    log_y: true
+
+  - name: delta_y0_vtx_proj
+    variable: delta_y0_vtx_proj
+    bins: 100
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$\\Delta y_0^{vtx-proj}$ [mm]"
+    log_y: true
+
   - name: vtx_proj_sig
     variable: vtx_proj_sig
     bins: 50
@@ -355,12 +407,153 @@ histograms:
     x_label: "Vertex projection significance"
     log_y : true
 
+  - name: vtx_proj_x
+    variable: vtx_proj_x
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{proj}$ [mm]"
+
+  - name: vtx_proj_x_sig
+    variable: vtx_proj_x_sig
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$x_{proj}$ significance"
+    log_y: true
+
+  - name: vtx_proj_y
+    variable: vtx_proj_y
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{proj}$ [mm]"
+    log_y: true
+
+  - name: vtx_proj_y_sig
+    variable: vtx_proj_y_sig
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_{proj}$ significance"
+    log_y: true
+
+  - name: vtx_proj_sig_lcio
+    variable: vtx_proj_sig_lcio
+    bins: 50
+    x_min: 0.0
+    x_max: 15.0
+    x_label: "Vertex projection significance (LCIO)"
+    log_y: true
+
+  - name: vtx_proj_x_lcio
+    variable: vtx_proj_x_lcio
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{proj}$ (LCIO) [mm]"
+
+  - name: vtx_proj_x_sig_lcio
+    variable: vtx_proj_x_sig_lcio
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$x_{proj}$ significance (LCIO)"
+    log_y: true
+
+  - name: vtx_proj_y_lcio
+    variable: vtx_proj_y_lcio
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{proj}$ (LCIO) [mm]"
+    log_y: true
+
+  - name: vtx_proj_y_sig_lcio
+    variable: vtx_proj_y_sig_lcio
+    bins: 50
+    x_min: -10.0
+    x_max: 10.0
+    x_label: "$y_{proj}$ significance (LCIO)"
+    log_y: true
+
+  - name: vtx_proj_x_err_lcio
+    variable: vtx_proj_x_err_lcio
+    bins: 50
+    x_min: 0.0
+    x_max: 0.5
+    x_label: "$\\sigma_{x_{proj}}$ (LCIO) [mm]"
+    log_y: true
+
+  - name: vtx_proj_y_err_lcio
+    variable: vtx_proj_y_err_lcio
+    bins: 50
+    x_min: 0.0
+    x_max: 0.1
+    x_label: "$\\sigma_{y_{proj}}$ (LCIO) [mm]"
+    log_y: true
+
+  - name: vtx_proj_x_centered
+    variable: vtx_proj_x_centered
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{proj}$ centered [mm]"
+
+  - name: vtx_proj_y_centered
+    variable: vtx_proj_y_centered
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{proj}$ centered [mm]"
+    log_y: true
+
+  - name: vtx_proj_x_centered_lcio
+    variable: vtx_proj_x_centered_lcio
+    bins: 50
+    x_min: -2.0
+    x_max: 2.0
+    x_label: "$x_{proj}$ centered (LCIO) [mm]"
+
+  - name: vtx_proj_y_centered_lcio
+    variable: vtx_proj_y_centered_lcio
+    bins: 50
+    x_min: -0.5
+    x_max: 0.5
+    x_label: "$y_{proj}$ centered (LCIO) [mm]"
+    log_y: true
+
+  - name: vtx_pt_over_pz
+    variable: "abs(sqrt(vtx_px**2 + vtx_py**2)/vtx_pz)"
+    bins: 50
+    x_min: -0.02
+    x_max: 0.15
+    x_label: "$|p_T / p_z|_{vtx}$"
+    log_y: true
+
+  - name: ele_pz_over_pos_pz
+    variable: "ele_pz / pos_pz"
+    bins: 50
+    x_min: 0.0
+    x_max: 5.0
+    x_label: "$p_{z}^{e^-} / p_{z}^{e^+}$"
+    log_y: true
+
   - name: tight_ap_ratio
     variable: "(0.02/0.12 * vtx_invM * (vtx_z - (-0.7 + 1.4/0.12 * vtx_invM))) / min_y0"
     bins: 100
     x_min: -5.0
     x_max:  5.0
     x_label: "$\\frac{\\epsilon_{A'}(m, z)}{\\min|y_0|}$"
+    log_y: true
+
+  # Recoil-electron polar angle (v12-only branch, units mrad)
+  - name: recoil_theta
+    variable: recoil_theta
+    bins: 70
+    x_min: 0.0
+    x_max: 700.0
+    x_label: "Recoil $\\theta$ [mrad]"
     log_y: true
 
 plots:
@@ -387,6 +580,9 @@ plots:
       - pos_chi2
       - pos_d0
       - pos_z0
+      - ele_y0err
+      - pos_y0err
+      - max_y0err
       - ele_clus_energy
       - pos_clus_energy
       - ele_track_time
@@ -394,7 +590,24 @@ plots:
       - ele_clus_time
       - pos_clus_time
       - min_y0
+      - delta_y0_vtx_proj
       - vtx_proj_sig
+      - vtx_proj_x
+      - vtx_proj_x_sig
+      - vtx_proj_y
+      - vtx_proj_y_sig
+      - vtx_proj_sig_lcio
+      - vtx_proj_x_lcio
+      - vtx_proj_x_sig_lcio
+      - vtx_proj_y_lcio
+      - vtx_proj_y_sig_lcio
+      - vtx_proj_x_err_lcio
+      - vtx_proj_y_err_lcio
+      - vtx_proj_x_centered
+      - vtx_proj_y_centered
+      - vtx_proj_x_centered_lcio
+      - vtx_proj_y_centered_lcio
+      - vtx_pt_over_pz
       - tight_ap_ratio
       - vtx_x
       - vtx_y
@@ -405,13 +618,65 @@ plots:
       - loose_L1L1
       - loose_L2L2
       - loose_L1L2
+      - L1L1_clus_dt
 
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    samples: [oot, tridents, wab, data]
+    data_sample: data
+
+  - name: stack_recoil_theta
+    plot_type: stack
+    histograms:
+      - recoil_theta
+    regions:
+      - loose
+      - loose_L1L1
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    samples: [oot, tridents, wab, data]
+    data_sample: data
+
+  - name: stack_ele_pz_over_pos_pz
+    plot_type: stack
+    histograms:
+      - ele_pz_over_pos_pz
+    regions:
+      - loose
+      - loose_L1L1
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    samples: [oot, tridents, wab, data]
+    data_sample: data
+
+  - name: stack_min_y0_vtx_proj
+    plot_type: stack
+    histograms:
+      - min_y0_vtx_proj
+    regions:
+      - loose
+      - loose_L1L1
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
+    samples: [oot, tridents, wab, data]
+    data_sample: data
+
+  - name: stack_d0
+    plot_type: stack
+    histograms:
+      - d0_sum
+      - d0_product
+      - ele_d0
+      - pos_d0
+    regions:
+      - loose          # inclusive
+      - loose_L1L1     # L1L1
+      - z0sig_cuts     # event-dump z0sig selection
+    ratio_y_min: 0.0
+    ratio_y_max: 2.0
     samples: [oot, tridents, wab, data]
     data_sample: data
 #    normalize_to_data: true
 #    background_fractions:
 #      tridents: 0.8
 #      wab: 0.2
-#    signal_fractions:
-#      signal_120_eps4: 0.40
-#      signal_120_eps5: 0.40

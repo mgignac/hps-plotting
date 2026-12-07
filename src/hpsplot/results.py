@@ -1,12 +1,14 @@
 """Processing orchestration: samples x regions x histograms."""
 
 import copy
+import json
 import logging
+from pathlib import Path
 
 import numpy as np
 
 from .config import Config, SampleConfig
-from .histogram import fill_histogram, fill_histogram_2d
+from .histogram import HistogramData, fill_histogram, fill_histogram_2d, fill_histogram_3d
 from .region import Region
 from .sample import Sample, compute_luminosity
 from .signal_scaling import compute_signal_scale_factor, count_data_in_window
@@ -19,6 +21,71 @@ _SCAN_COLOR_CYCLE = [
     "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
     "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
 ]
+
+
+def _fitted_peak(values):
+    """Estimate the Gaussian peak (mu) of a 1D distribution.
+
+    Used by ``normalize_by_mean: fit`` so the divisor tracks the peak position
+    rather than the arithmetic mean, which asymmetric tails (e.g. the radiative
+    low-momentum tail in FEE data) pull off the peak. Falls back to the median
+    (then the mean) when the fit cannot be performed.
+    """
+    from .plotting.smearing import _iterative_gauss_fit
+
+    vals = np.asarray(values, dtype=float)
+    vals = vals[np.isfinite(vals)]
+    if len(vals) < 20:
+        return float(np.mean(vals)) if len(vals) else 0.0
+
+    # Robust provisional range from percentiles, then fit the core.
+    lo, hi = np.percentile(vals, [1.0, 99.0])
+    if not (hi > lo):
+        return float(np.median(vals))
+    contents, edges = np.histogram(vals, bins=60, range=(lo, hi))
+    centers = 0.5 * (edges[:-1] + edges[1:])
+    errors = np.sqrt(contents.astype(float))  # empty bins → err 0, dropped by fitter
+
+    res = _iterative_gauss_fit(centers, contents.astype(float), errors,
+                               core_fraction=0.7)
+    if res is None:
+        return float(np.median(vals))
+    return float(res[0])  # mu
+
+
+def _norm_divisor(values, mode):
+    """Return the per-sample normalization divisor for ``values``.
+
+    mode == "fit" → fitted Gaussian peak; anything else truthy → arithmetic mean.
+    """
+    if str(mode).lower() == "fit":
+        return _fitted_peak(values)
+    vals = np.asarray(values, dtype=float)
+    return float(np.mean(vals)) if len(vals) else 0.0
+
+
+def _normalize_by_slice_mean(x_values, y_values, x_bins, x_min, x_max, mode=True):
+    """Divide y_values by the per-slice scale within each x-bin slice.
+
+    Used for ``normalize_by_mean`` 2D histograms: each x-slice (e.g. a
+    tanLambda bin) is centered on 1 so any scale variation across the
+    slicing variable is removed and only the per-slice resolution remains.
+    ``mode`` selects the divisor (arithmetic mean or "fit" peak; see
+    ``_norm_divisor``). Events outside [x_min, x_max] are left untouched (they
+    are dropped by the 2D histogram anyway).
+    """
+    x_values = np.asarray(x_values, dtype=float)
+    y_values = np.asarray(y_values, dtype=float)
+    edges = np.linspace(x_min, x_max, x_bins + 1)
+    idx = np.digitize(x_values, edges)  # 1..x_bins for in-range values
+    out = y_values.copy()
+    for b in range(1, x_bins + 1):
+        sel = idx == b
+        if np.any(sel):
+            m = _norm_divisor(y_values[sel], mode)
+            if m != 0:
+                out[sel] = y_values[sel] / m
+    return out
 
 
 def _process_single_sample(sample, lumi_weight, regions, hists, config):
@@ -85,8 +152,46 @@ def _process_single_sample(sample, lumi_weight, regions, hists, config):
                 if np.ndim(weights) == 0:
                     weights = np.full_like(values, float(weights), dtype=float)
 
-                if hist_cfg.y_variable:
+                if hist_cfg.z_variable:
+                    # 3D: x and y are slicing axes, z is the fitted axis.
                     y_values = safe_evaluate(hist_cfg.y_variable, data, mask=mask)
+                    z_values = safe_evaluate(hist_cfg.z_variable, data, mask=mask)
+                    x_binning = (np.asarray(hist_cfg.x_edges, dtype=float)
+                                 if hist_cfg.x_edges else hist_cfg.bins)
+                    y_binning = (np.asarray(hist_cfg.y_edges, dtype=float)
+                                 if hist_cfg.y_edges else hist_cfg.y_bins)
+                    # For integer-bin axes, np.histogramdd needs an explicit range;
+                    # build uniform edges up front so both axes are edge arrays.
+                    if not hist_cfg.x_edges:
+                        x_binning = np.linspace(hist_cfg.x_min, hist_cfg.x_max,
+                                                hist_cfg.bins + 1)
+                    if not hist_cfg.y_edges:
+                        y_binning = np.linspace(hist_cfg.y_min, hist_cfg.y_max,
+                                                hist_cfg.y_bins + 1)
+                    hdata = fill_histogram_3d(
+                        values, y_values, z_values, weights,
+                        x_binning, y_binning,
+                        hist_cfg.z_bins, hist_cfg.z_min, hist_cfg.z_max,
+                    )
+                    logger.info(
+                        "  %s / %s / %s: 3D grid total weight = %.1f "
+                        "(%d x-bins x %d y-bins)",
+                        virtual_name, region_name, hist_name, np.sum(hdata.contents),
+                        len(hdata.x_edges) - 1, len(hdata.y_edges) - 1,
+                    )
+                elif hist_cfg.y_variable:
+                    y_values = safe_evaluate(hist_cfg.y_variable, data, mask=mask)
+                    if hist_cfg.normalize_by_mean:
+                        y_values = _normalize_by_slice_mean(
+                            values, y_values,
+                            hist_cfg.bins, hist_cfg.x_min, hist_cfg.x_max,
+                            mode=hist_cfg.normalize_by_mean,
+                        )
+                        nlabel = "fit-peak" if str(hist_cfg.normalize_by_mean).lower() == "fit" else "mean"
+                        logger.info(
+                            "  %s / %s / %s: normalize_by_mean (%s) per %d x-slices",
+                            virtual_name, region_name, hist_name, nlabel, hist_cfg.bins,
+                        )
                     hdata = fill_histogram_2d(
                         values, y_values, weights,
                         hist_cfg.bins, hist_cfg.x_min, hist_cfg.x_max,
@@ -97,6 +202,16 @@ def _process_single_sample(sample, lumi_weight, regions, hists, config):
                         virtual_name, region_name, hist_name, np.sum(hdata.contents),
                     )
                 else:
+                    if hist_cfg.normalize_by_mean:
+                        vals = np.asarray(values, dtype=float)
+                        m = _norm_divisor(vals, hist_cfg.normalize_by_mean)
+                        if m != 0:
+                            values = vals / m
+                        nlabel = "fit-peak" if str(hist_cfg.normalize_by_mean).lower() == "fit" else "mean"
+                        logger.info(
+                            "  %s / %s / %s: normalize_by_mean (%s) divided by %.4g",
+                            virtual_name, region_name, hist_name, nlabel, m,
+                        )
                     hdata = fill_histogram(
                         values, weights,
                         hist_cfg.bins, hist_cfg.x_min, hist_cfg.x_max,
@@ -164,6 +279,7 @@ def process(config: Config):
                 data_sample.directories, config.lumi_file,
                 run_min=data_sample.run_min, run_max=data_sample.run_max,
                 exclude_runs=data_sample.exclude_runs,
+                runs=data_sample.runs,
             )
         else:
             logger.warning("lumi_file set but no data sample found — using luminosity=%.4g",
@@ -227,8 +343,18 @@ def process(config: Config):
     needed_hists = set()
 
     for plot in config.plots:
-        if plot.plot_type == "abcd":
-            continue  # ABCD loads its own data; skip histogram pipeline
+        if plot.plot_type in ("abcd", "signal_norm", "l1l1_run_study"):
+            continue  # these load their own data; skip histogram pipeline
+        if plot.plot_type == "signal_overlay":
+            # signal samples are loaded fresh with lifetime weights; only add data/BG MC
+            signal_sample_names = {
+                n for n in plot.samples
+                if sample_map.get(n) and sample_map[n].sample_type == "signal"
+            }
+            needed_samples |= set(plot.samples) - signal_sample_names
+            needed_regions |= set(plot.regions)
+            needed_hists   |= set(plot.histograms)
+            continue
         needed_samples |= set(plot.samples)
         needed_regions |= set(plot.regions)
         needed_hists |= set(plot.histograms)
@@ -363,3 +489,53 @@ def process(config: Config):
             _register_virtual_configs(sample, config)
 
     return results
+
+
+def save_histograms_json(config, results, path):
+    """Dump every filled 1D histogram, the luminosity and sample info to JSON.
+
+    Layout::
+
+        {"luminosity": L, "lumi_file": ..., "samples": {name: {...}},
+         "histograms": {name: {"x_label": ..., "log_y": ...}},
+         "results": {region: {sample: {hist: {"edges", "contents", "errors"}}}}}
+
+    Histogram contents are as filled (lumi weight and ``scale`` applied).
+    """
+    out = {
+        "luminosity": config.luminosity,
+        "lumi_file": config.lumi_file,
+        "samples": {
+            s.name: {
+                "sample_type": s.sample_type,
+                "label": s.label,
+                "color": s.color,
+                "directories": list(s.directories),
+                "run_min": s.run_min,
+                "run_max": s.run_max,
+                "exclude_runs": list(s.exclude_runs),
+                "runs": list(s.runs),
+            }
+            for s in config.samples
+        },
+        "histograms": {
+            h.name: {"variable": h.variable, "x_label": h.x_label, "log_y": h.log_y}
+            for h in config.histograms
+        },
+        "results": {},
+    }
+    for region, by_sample in results.items():
+        for sample, by_hist in by_sample.items():
+            for hist, hdata in by_hist.items():
+                if not isinstance(hdata, HistogramData):
+                    continue
+                out["results"].setdefault(region, {}).setdefault(sample, {})[hist] = {
+                    "edges": np.asarray(hdata.bin_edges).tolist(),
+                    "contents": np.asarray(hdata.bin_contents).tolist(),
+                    "errors": np.asarray(hdata.bin_errors).tolist(),
+                }
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(out, f)
+    logger.info("Saved histograms: %s", path)

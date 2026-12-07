@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import re
 from pathlib import Path
 
@@ -16,6 +17,25 @@ logger = logging.getLogger(__name__)
 
 # Pattern to extract run number from data filenames like merged_hps_014187_job1.root
 _RUN_RE = re.compile(r"_(\d{5,6})_")
+
+# Files read per batch during load(). Reading in batches (rather than a single
+# uproot.concatenate over the whole file list) bounds peak memory: each batch's
+# awkward array is converted to numpy and freed before the next batch, so the
+# high-water mark is roughly the final numpy dict plus one batch, instead of a
+# full-dataset awkward array held alongside its numpy copy. Override with the
+# HPSPLOT_LOAD_BATCH_FILES environment variable.
+_DEFAULT_LOAD_BATCH_FILES = 40
+
+
+def _load_batch_files():
+    """Number of ROOT files to read per batch in ``Sample.load`` (env-overridable)."""
+    try:
+        v = int(os.environ.get("HPSPLOT_LOAD_BATCH_FILES", ""))
+        if v > 0:
+            return v
+    except (ValueError, TypeError):
+        pass
+    return _DEFAULT_LOAD_BATCH_FILES
 
 
 def parse_lumi_file(lumi_path):
@@ -56,18 +76,40 @@ def parse_lumi_file(lumi_path):
     return run_lumi
 
 
-def _resolve_files(directory, run_min=None, run_max=None, exclude_runs=None):
+def _filter_readable(files, tree_name):
+    """Return only files that contain *tree_name* as a top-level key.
+
+    Silently skips files that are unreadable or have no keys (corrupt/empty).
+    Opening a ROOT file to read its directory is fast even for large files.
+    """
+    import uproot as _uproot
+    good = []
+    for f in files:
+        try:
+            keys = _uproot.open(f).keys(cycle=False)
+            if any(k == tree_name or k.startswith(tree_name + ";") for k in keys):
+                good.append(f)
+            else:
+                logger.warning("Skipping '%s': tree '%s' not found (keys: %s)", f, tree_name, keys[:4])
+        except Exception as exc:
+            logger.warning("Skipping unreadable file '%s': %s", f, exc)
+    return good
+
+
+def _resolve_files(directory, run_min=None, run_max=None, exclude_runs=None, runs=None):
     """Return a list of .root file paths from *directory*, optionally filtered by run number.
 
     Handles directories, single .root files, and glob patterns (with ``*``).
     When *run_min* and/or *run_max* are given, only files whose run number
     (parsed from the filename via ``_RUN_RE``) falls within [run_min, run_max]
     are included.  Files with no parseable run number are always included.
-    Runs listed in *exclude_runs* are always skipped.
+    Runs listed in *exclude_runs* are always skipped; when *runs* is given,
+    only those run numbers are kept.
     """
     import glob as globmod
 
     exclude = set(exclude_runs) if exclude_runs else set()
+    include = set(runs) if runs else None
 
     if "*" in str(directory):
         candidates = sorted(globmod.glob(str(directory)))
@@ -78,7 +120,7 @@ def _resolve_files(directory, run_min=None, run_max=None, exclude_runs=None):
         else:
             candidates = sorted(str(f) for f in p.glob("*.root"))
 
-    if run_min is None and run_max is None and not exclude:
+    if run_min is None and run_max is None and not exclude and include is None:
         return candidates
 
     filtered = []
@@ -91,6 +133,8 @@ def _resolve_files(directory, run_min=None, run_max=None, exclude_runs=None):
             if run_max is not None and run > run_max:
                 continue
             if run in exclude:
+                continue
+            if include is not None and run not in include:
                 continue
         filtered.append(fpath)
 
@@ -127,7 +171,54 @@ def _extract_runs_from_path(data_dir):
     return runs
 
 
-def compute_luminosity(directories, lumi_file, run_min=None, run_max=None, exclude_runs=None):
+def enumerate_runs(directories, run_min=None, run_max=None, exclude_runs=None):
+    """Group ROOT files by run number.
+
+    Returns ``[(run_label, [filepaths]), ...]`` sorted by run number (numeric
+    where possible).  Files sharing a run number (e.g. different segments) are
+    collected into a single list so they can be processed together.  Files whose
+    names contain no recognised run number are grouped under their filename stem.
+    Respects *run_min* / *run_max* / *exclude_runs* (parsed from the filename via
+    ``_RUN_RE``).
+    """
+    import glob as globmod
+
+    exclude = set(exclude_runs) if exclude_runs else set()
+
+    runs = {}   # run_label → [fpath, ...]
+    for d in directories:
+        d = str(d)
+        if "*" in d:
+            candidates = sorted(globmod.glob(d))
+        else:
+            p = Path(d)
+            candidates = [str(p)] if p.suffix == ".root" else sorted(str(f) for f in p.glob("*.root"))
+        for fpath in candidates:
+            m = _RUN_RE.search(Path(fpath).name)
+            if m:
+                run = int(m.group(1))
+                if run_min is not None and run < run_min:
+                    continue
+                if run_max is not None and run > run_max:
+                    continue
+                if run in exclude:
+                    continue
+                label = str(run)
+            else:
+                label = Path(fpath).stem
+            runs.setdefault(label, []).append(fpath)
+
+    def _sort_key(lbl):
+        try:
+            return (0, int(lbl))
+        except ValueError:
+            return (1, lbl)
+
+    return sorted(runs.items(), key=lambda kv: _sort_key(kv[0]))
+
+
+def compute_luminosity(directories, lumi_file, run_min=None, run_max=None, exclude_runs=None,
+                       runs=None):
     """Compute total luminosity by matching data files to a run-lumi table.
 
     Scans ROOT files in *directories*, extracts run numbers from their
@@ -137,32 +228,38 @@ def compute_luminosity(directories, lumi_file, run_min=None, run_max=None, exclu
     ----------
     directories : list of str
         Directories (or file paths / glob patterns) containing data ROOT files.
-    lumi_file : str or Path
-        Path to the run-by-run luminosity text file.
+    lumi_file : str, Path, or list of these
+        Run-by-run luminosity text file(s); with several files the per-run
+        luminosities are summed (e.g. one file per merge batch).
     run_min : int, optional
         Only include runs >= run_min.
     run_max : int, optional
         Only include runs <= run_max.
     exclude_runs : list of int, optional
         Run numbers to exclude entirely.
+    runs : list of int, optional
+        If given, only these run numbers are included.
 
     Returns
     -------
     float
         Total integrated luminosity for the runs present in *directories*.
     """
-    lumi_file = Path(lumi_file)
-
-    if not lumi_file.exists():
-        logger.warning("Lumi file not found: %s", lumi_file)
-        return 0.0
-
-    run_lumi = parse_lumi_file(lumi_file)
+    # A list of lumi files (e.g. one per merge batch) is summed run by run
+    lumi_files = [lumi_file] if isinstance(lumi_file, (str, Path)) else list(lumi_file)
+    run_lumi = {}
+    for lf in map(Path, lumi_files):
+        if not lf.exists():
+            logger.warning("Lumi file not found: %s", lf)
+            return 0.0
+        for run, lumi in parse_lumi_file(lf).items():
+            run_lumi[run] = run_lumi.get(run, 0.0) + lumi
 
     # Extract unique run numbers across all directories, respecting run filter
     runs_found = set()
     for d in directories:
-        for fpath in _resolve_files(d, run_min=run_min, run_max=run_max, exclude_runs=exclude_runs):
+        for fpath in _resolve_files(d, run_min=run_min, run_max=run_max,
+                                    exclude_runs=exclude_runs, runs=runs):
             m = _RUN_RE.search(Path(fpath).name)
             if m:
                 runs_found.add(int(m.group(1)))
@@ -245,6 +342,8 @@ class Sample:
             branches |= _ebn(es.z_branch)
             branches |= _ebn(es.betagamma_branch)
             branches |= _ebn(es.base_weight)
+            for stage in es.signal_stages:
+                branches |= _ebn(stage.selection)
 
         tree = self.config.tree
         aliases = aliases or {}
@@ -253,7 +352,9 @@ class Sample:
         run_min = self.config.run_min
         run_max = self.config.run_max
         exclude_runs = self.config.exclude_runs or []
-        needs_run_filter = run_min is not None or run_max is not None or bool(exclude_runs)
+        runs = self.config.runs or []
+        needs_run_filter = (run_min is not None or run_max is not None
+                            or bool(exclude_runs) or bool(runs))
 
         patterns = []
         for d in self.config.directories:
@@ -261,7 +362,7 @@ class Sample:
             if needs_run_filter:
                 # Expand to individual files so we can filter by run number
                 files = _resolve_files(d, run_min=run_min, run_max=run_max,
-                                       exclude_runs=exclude_runs)
+                                       exclude_runs=exclude_runs, runs=runs)
                 if not files:
                     logger.warning(
                         "No files found for sample '%s' in '%s' after run filtering "
@@ -270,11 +371,14 @@ class Sample:
                     )
                 patterns.extend(f"{f}:{tree}" for f in files)
             elif "*" in d:
-                patterns.append(f"{d}:{tree}")
+                import glob as _globmod
+                files = _filter_readable(sorted(_globmod.glob(str(d))), tree)
+                patterns.extend(f"{f}:{tree}" for f in files)
             elif p.suffix == ".root":
                 patterns.append(f"{p}:{tree}")
             else:
-                patterns.append(f"{p}/*.root:{tree}")
+                files = _filter_readable(sorted(str(f) for f in p.glob("*.root")), tree)
+                patterns.extend(f"{f}:{tree}" for f in files)
 
         if not patterns:
             raise ValueError(
@@ -330,6 +434,57 @@ class Sample:
         for branch_path, _ in tvec_aliases.values():
             tvec_parents.add(branch_path)
 
+        # Read the file list in batches, converting each batch to numpy and
+        # freeing its awkward arrays before the next batch. This bounds peak
+        # memory to roughly the final numpy dict plus one batch, avoiding a
+        # full-dataset awkward array (which uproot.concatenate over the whole
+        # list would build) held alongside its numpy copy.
+        pattern_list = pattern if isinstance(pattern, list) else [pattern]
+        batch_size = _load_batch_files()
+        batches = [pattern_list[i:i + batch_size]
+                   for i in range(0, len(pattern_list), batch_size)]
+        multi_batch = len(batches) > 1
+        if multi_batch:
+            logger.info("  Reading %d files in %d batches of up to %d",
+                        len(pattern_list), len(batches), batch_size)
+
+        chunks = {b: [] for b in branches}   # branch -> list of numpy arrays
+        total = 0
+        for bi, batch in enumerate(batches):
+            batch_pattern = batch if len(batch) > 1 else batch[0]
+            part = self._read_batch(
+                batch_pattern, branches, expr_branches, expr_aliases,
+                tvec_aliases, tvec_parents, split_aliases,
+            )
+            n = len(next(iter(part.values()))) if part else 0
+            total += n
+            for b in branches:
+                chunks[b].append(part[b])
+            if multi_batch:
+                logger.debug("  batch %d/%d: %d file(s), %d events (running total %d)",
+                             bi + 1, len(batches), len(batch), n, total)
+
+        # Concatenate numpy chunks branch-by-branch, freeing each branch's chunk
+        # list as we go so the transient overhead stays near one branch's worth.
+        self._data = {}
+        for b in branches:
+            self._data[b] = (chunks[b][0] if len(chunks[b]) == 1
+                             else np.concatenate(chunks[b]))
+            chunks[b] = None
+
+        if self._data:
+            logger.info("  Loaded %d events", len(next(iter(self._data.values()))))
+        return self._data
+
+    def _read_batch(self, pattern, branches, expr_branches, expr_aliases,
+                    tvec_aliases, tvec_parents, split_aliases):
+        """Read one batch of files and return ``{branch: numpy array}``.
+
+        Performs the three reads (scalar expressions, TVector3 parents,
+        split-path branches) over *pattern* and converts the resulting awkward
+        arrays to numpy. The awkward arrays are local to this call, so they are
+        released once the batch's numpy dict is built.
+        """
         try:
             # Main read: all scalar branches via expressions
             if expr_branches:
@@ -372,7 +527,7 @@ class Sample:
             raise
 
         # Convert awkward arrays to numpy
-        self._data = {}
+        out = {}
         for b in branches:
             if b in tvec_aliases:
                 branch_path, component = tvec_aliases[b]
@@ -381,17 +536,17 @@ class Sample:
                 logger.debug("TVector3 extract: branch=%s component=%s top_fields=%s",
                              short_name, component, fields)
                 if short_name in fields:
-                    self._data[b] = ak.to_numpy(getattr(tvec_arrays[short_name], component))
+                    out[b] = ak.to_numpy(getattr(tvec_arrays[short_name], component))
                 elif short_name + "." in fields:
-                    self._data[b] = ak.to_numpy(getattr(tvec_arrays[short_name + "."], component))
+                    out[b] = ak.to_numpy(getattr(tvec_arrays[short_name + "."], component))
                 elif component in fields:
-                    self._data[b] = ak.to_numpy(tvec_arrays[component])
+                    out[b] = ak.to_numpy(tvec_arrays[component])
                 else:
                     candidates = [f for f in fields
                                   if f == f"{short_name}.{component}"
                                   or (f.endswith(f".{component}") and short_name in f)]
                     if candidates:
-                        self._data[b] = ak.to_numpy(tvec_arrays[candidates[0]])
+                        out[b] = ak.to_numpy(tvec_arrays[candidates[0]])
                     else:
                         raise KeyError(
                             f"Cannot find TVector3 component '{component}' for branch "
@@ -401,23 +556,21 @@ class Sample:
                 branch_path = split_aliases[b]
                 fields = split_arrays.fields
                 if branch_path in fields:
-                    self._data[b] = ak.to_numpy(split_arrays[branch_path])
+                    out[b] = ak.to_numpy(split_arrays[branch_path])
                 else:
                     # Try the leaf name after the last "/"
                     leaf = branch_path.rsplit("/", 1)[-1]
                     if leaf in fields:
-                        self._data[b] = ak.to_numpy(split_arrays[leaf])
+                        out[b] = ak.to_numpy(split_arrays[leaf])
                     else:
                         raise KeyError(
                             f"Cannot find split branch '{branch_path}' (alias '{b}'). "
                             f"Available fields: {fields}"
                         )
             else:
-                self._data[b] = ak.to_numpy(arrays[b])
+                out[b] = ak.to_numpy(arrays[b])
 
-        if self._data:
-            logger.info("  Loaded %d events", len(next(iter(self._data.values()))))
-        return self._data
+        return out
 
     @property
     def data(self):
@@ -513,6 +666,8 @@ class Sample:
             branches |= extract_branch_names(h.variable)
             if h.y_variable:
                 branches |= extract_branch_names(h.y_variable)
+            if h.z_variable:
+                branches |= extract_branch_names(h.z_variable)
 
         for r in region_configs:
             branches |= extract_branch_names(r.selection)
